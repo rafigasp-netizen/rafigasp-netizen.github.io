@@ -27,7 +27,6 @@ body{touch-action:pan-x pan-y}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0}
 .col-esq{display:flex;flex-direction:column;gap:4px;min-height:0}
 .btn-remover{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:7px 4px;border-radius:8px;font-size:10px;text-align:center;font-weight:900;cursor:pointer;line-height:1.2}
-.pct-ico{text-align:center;font-size:14px}
 .col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex:1;display:flex;align-items:center;justify-content:center;min-height:44px}
 .col-esq .num.red{background:#6b0000}.col-esq .num.black{background:#222}.col-esq .num.green{background:#00a000}
 .btn-premium{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:8px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px}
@@ -37,10 +36,6 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.amarelo{border:3px solid #FFD700!important;box-shadow:0 0 12px #FFD700, inset 0 0 10px rgba(255,215,0,0.4);z-index:2}
-.fire-mesa{position:absolute;top:1px;left:2px;font-size:15px}
-.ice-mesa{position:absolute;top:1px;right:2px;font-size:15px}
-.tag-hot{position:absolute;bottom:1px;left:3px;font-size:8px;color:#ffcc00;font-weight:900}
-.tag-cold{position:absolute;bottom:1px;right:3px;font-size:8px;color:#00ccff;font-weight:900}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
 .pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
@@ -52,10 +47,7 @@ body{touch-action:pan-x pan-y}
 .pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
 .pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
 .pista-num.amarelo{border:3px solid #FFD700!important;box-shadow:0 0 10px #FFD700, inset 0 0 8px rgba(255,215,0,0.5);z-index:2}
-.fire-pista{position:absolute;top:1px;left:2px;font-size:11px}
-.ice-pista{position:absolute;top:1px;right:2px;font-size:11px}
 .pista-num .mini{font-size:8px;font-weight:900;line-height:1}
-.pista-num .mini.hot{color:#FFEB3B}.pista-num .mini.cold{color:#00E5FF}
 .pista-lado{display:flex;flex-direction:column}
 .pista-lado .pista-num{flex:1}
 .pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
@@ -101,7 +93,7 @@ body{touch-action:pan-x pan-y}
     <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
   </div>
   <div class="meio">
-    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div class="pct-ico">% 📊</div><div id="colEsq" style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0"></div><div class="btn-premium">App<br>Premium</div></div>
+    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq" style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0"></div><div class="btn-premium">App<br>Premium</div></div>
     <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
   </div>
 </div></div>
@@ -122,7 +114,7 @@ body{touch-action:pan-x pan-y}
     </div>
     <div class="pista-bottom" id="pistaBottom"></div>
   </div>
-  <div class="pista-legenda"><span>🔥 10 QUENTES</span><span>❄️ 10 FRIOS</span><span>🟡 AMARELO = PRA JOGAR</span></div>
+  <div class="pista-legenda"><span>🟡 AMARELO = PRA JOGAR</span></div>
   <div class="pista-info" id="pistaInfo">Toque num número da pista para adicionar • Toque num setor para acender na mesa</div>
   <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">FECHAR ✕</button></div>
 </div>
@@ -194,8 +186,6 @@ function criarPistaNum(n, counts, hot, cold){
   d.className='pista-num '+cor(n)+(isAmarelo?' amarelo':'')+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'');
   d.onclick=()=>{ pick(n); };
   let html=`<span>${n}</span>`;
-  if(hist.length>0 && hot.has(n)) html+=`<span class="fire-pista">🔥</span><span class="mini hot">HOT ${counts[n]||0}x</span>`;
-  else if(hist.length>0 && cold.has(n)) html+=`<span class="ice-pista">❄️</span><span class="mini cold">COLD ${counts[n]||0}x</span>`;
   if(isAmarelo) html+=`<span class="mini" style="color:#FFD700">★ PRA JOGAR</span>`;
   d.innerHTML=html;
   return d;
@@ -292,8 +282,6 @@ function render(){
     let isAmarelo = previsaoAtual.includes(n);
     let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isAmarelo?' amarelo':'')+destaque; d.onclick=()=>pick(n);
     let html = `<span>${n}</span>`;
-    if(hist.length>0 && hotSet.has(n)) html += `<span class="fire-mesa">🔥</span><span class="tag-hot">HOT ${counts[n]||0}x</span>`;
-    if(hist.length>0 && coldSet.has(n)) html += `<span class="ice-mesa">❄️</span><span class="tag-cold">COLD ${counts[n]||0}x</span>`;
     d.innerHTML = html; grid.appendChild(d);
   }); let t=document.createElement('div'); t.className='cell-mesa to1'; t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();

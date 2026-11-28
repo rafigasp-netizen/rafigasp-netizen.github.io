@@ -21,6 +21,7 @@ body{touch-action:pan-x pan-y}
 .bola-top{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px}
 .bola-top.red{background:#b50000}.bola-top.black{background:#222}.bola-top.green{background:#00a000}
 .bola-top.amarelo{border-color:#FFD700!important;box-shadow:0 0 10px #FFD700}
+.bola-top.pequena{width:30px;height:30px;min-width:30px;font-size:13px}
 .btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
 .btn-roleta{background:#111;border:2px solid #D4AF37;color:#D4AF37;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
 .btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
@@ -86,7 +87,7 @@ body{touch-action:pan-x pan-y}
   <div class="topo">
     <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
     <div class="logo">‹ RAFIGASP<small>COACH DA ROLETA</small></div>
-    <div class="quadrado-azul"><div class="titulo">🟡 AMARELO<br><span id="confPct">--%</span></div><div id="prevBolas" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div></div>
+    <div class="quadrado-azul"><div class="titulo">🟡 AMARELO<br><span id="confPct">--%</span></div><div id="prevBolas" style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center"></div></div>
     <button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🇪🇺 CARTÃO<br>EUROPEU</button>
     <button class="btn-roleta" onclick="abrirRoleta()">🎡 ROLETA</button>
     <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
@@ -225,6 +226,7 @@ let confAtual = localStorage.getItem('confTravada') || '--%';
 let hotSet = new Set(), coldSet = new Set();
 let anguloRoleta = 0;
 function bolaHTML(n, cls='bola-top'){ let fixo = previsaoAtual.includes(n) ? ' amarelo' : ''; return `<div class="${cls} ${cor(n)}${fixo}">${n}</div>`; }
+function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
 function proximoAmarelo(hot){
   let ultimo = hist.length? hist[hist.length-1] : 0; let pos = RODA.indexOf(ultimo);
   let candidatos=[];
@@ -287,11 +289,12 @@ function render(){
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
   if(hist.length===0){
     previsaoAtual=[]; doisParaJogar=[]; confAtual='--%';
-    document.getElementById('confPct').innerText='Digite 10'; document.getElementById('prevBolas').innerHTML='<span style="color:#888;font-size:12px">Digite 10 números</span>'; return;
+    document.getElementById('confPct').innerText='Digite 10';
+    document.getElementById('prevBolas').innerHTML='<span style="color:#888;font-size:12px">Digite 10 números</span>'; return;
   }
   if(hist.length<10){
-    document.getElementById('confPct').innerText='Faltam '+(10-hist.length)+' pra 10';
-    document.getElementById('prevBolas').innerHTML='<span style="color:#fff;font-size:12px">Você tem '+hist.length+'/10</span>'; return;
+    document.getElementById('confPct').innerText=hist.length+'/10';
+    document.getElementById('prevBolas').innerHTML=hist.map(n=>bolaPequena(n)).join('')+'<span style="color:#fff;font-size:11px;margin-left:4px">Faltam '+(10-hist.length)+'</span>'; return;
   }
   document.getElementById('confPct').innerText=previsaoAtual.length+' pra jogar';
   document.getElementById('prevBolas').innerHTML=previsaoAtual.map(n=>bolaHTML(n)).join('');

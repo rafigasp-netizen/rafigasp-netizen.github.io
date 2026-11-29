@@ -44,15 +44,13 @@ body{touch-action:pan-x pan-y}
 .pista-num{height:46px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,0.3);position:relative;flex-direction:column;line-height:1}
 .pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
 .pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
+.pista-num.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.6);z-index:2;animation:piscar 0.7s infinite}
 .pista-lado{display:flex;flex-direction:column}
 .pista-lado .pista-num{flex:1}
 .pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
 .pista-setor{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:#666;font-weight:400;cursor:pointer;padding:8px 4px;line-height:1.2;border-right:1px solid #ddd;background:#fff}
 .pista-setor:last-child{border-right:0}
 .pista-setor.ativo{background:#FFF9C4;color:#000;font-weight:900}
-.pista-info{color:#333;font-size:13px;text-align:center;min-height:20px;font-weight:700}
-.pista-legenda{display:flex;gap:16px;justify-content:center;font-size:12px;color:#333;font-weight:700;flex-wrap:wrap}
-.pista-legenda span{display:flex;align-items:center;gap:4px}
 .pista-botoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn-pista{background:#333;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 .btn-pista-dourado{background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
@@ -93,9 +91,7 @@ body{touch-action:pan-x pan-y}
     </div>
     <div class="pista-bottom" id="pistaBottom"></div>
   </div>
-  <div class="pista-legenda"><span>🟡 PISCANDO = OS 10</span></div>
-  <div class="pista-info" id="pistaInfo">Toque num número da pista para adicionar • Toque num setor para acender na mesa</div>
-  <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">FECHAR ✕</button></div>
+  <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
 </div>
 <script>
 let zoomLevel=1;
@@ -128,9 +124,16 @@ let setorAtivo=null;
 let ultimoForaLista=null;
 function estaPausado(){ return hist.length>=10; }
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
+function devePiscar(n){
+  if(estaPausado()) return hist.includes(n);
+  let ultimo = ultimoForaLista!==null ? ultimoForaLista : (hist.length>0 ? hist[hist.length-1] : null);
+  if(ultimoForaLista!==null) return ultimo===n;
+  if(hist.length>0 && hist.length<10) return ultimo===n;
+  return false;
+}
 function criarPistaNum(n){
   let d=document.createElement('div');
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'');
+  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(devePiscar(n)?' piscando':'');
   d.onclick=()=>{ pick(n); };
   d.innerHTML=`<span>${n}</span>`;
   return d;
@@ -151,13 +154,7 @@ function montarPista(){
 function clicarSetor(setor, el){
   setorAtivo = setorAtivo===setor ? null : setor;
   document.querySelectorAll('.pista-setor').forEach(d=>d.classList.remove('ativo'));
-  if(setorAtivo){
-    if(el) el.classList.add('ativo');
-    let nums=SETORES[setor].nums;
-    document.getElementById('pistaInfo').innerText = SETORES[setor].nome+' • '+nums.length+' números: '+nums.join(', ')+' • Toque em USAR ESSE SETOR para acender na mesa';
-  } else {
-    document.getElementById('pistaInfo').innerText='Toque num número da pista para adicionar • Toque num setor para acender na mesa';
-  }
+  if(setorAtivo){ if(el) el.classList.add('ativo'); }
   montarPista(); render();
 }
 function abrirPista(){ montarPista(); document.getElementById('pistaOverlay').classList.add('aberto'); }
@@ -179,20 +176,12 @@ function render(){
   document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
-  let ultimoDigitado = hist.length>0 ? hist[hist.length-1] : null;
-  let numeroPiscando = ultimoForaLista!==null ? ultimoForaLista : ultimoDigitado;
   let zeroClass='cell-mesa zero';
-  if(pausado && hist.includes(0)) zeroClass+=' piscando';
-  else if(!pausado && ultimoForaLista!==null && numeroPiscando===0) zeroClass+=' piscando';
-  else if(!pausado && hist.length>0 && hist.length<10 && numeroPiscando===0) zeroClass+=' piscando';
+  if(devePiscar(0)) zeroClass+=' piscando';
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach(linha=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let isPiscando = false;
-    if(pausado) isPiscando = hist.includes(n);
-    else if(ultimoForaLista!==null) isPiscando = (numeroPiscando===n);
-    else if(hist.length>0 && hist.length<10) isPiscando = (numeroPiscando===n);
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isPiscando?' piscando':'')+destaque; d.onclick=()=>pick(n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(devePiscar(n)?' piscando':'')+destaque; d.onclick=()=>pick(n);
     d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
   }); let t=document.createElement('div'); t.className='cell-mesa to1'; t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();

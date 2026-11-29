@@ -168,19 +168,27 @@ const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
 const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
 const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
 function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1.includes(n)) return 1; if(COL3.includes(n)) return 3; return 0; }
-// REGRA CERTA - EXEMPLO DO USUÁRIO:
-// Saiu 9 -> pisca 1 (traduzido, coluna 1)
-// Próximo clicado 13 -> 13 é coluna 1 -> mesma coluna = ✕ ERRO
-// Próximo clicado 14 (col 2) ou 15 (col 3) -> coluna diferente = ✓ CERTO
-// Ou seja: piscando usa o TRADUZIDO, próximo usa o CLICADO (sem traduzir)
-// Marca vai NO NÚMERO QUE TAVA PISCANDO. Último (piscando agora) fica SEM marca.
-function marcaDoPiscando(numClicadoPiscando, numClicadoProximo){
-  if(numClicadoProximo===null||numClicadoProximo===undefined) return '';
-  let traduzidoPiscando = (modoLista && MAPA_LISTA[numClicadoPiscando]!==undefined) ? MAPA_LISTA[numClicadoPiscando] : numClicadoPiscando;
-  let cP=colunaDe(traduzidoPiscando);
-  let cX=colunaDe(numClicadoProximo);
-  if(cP===cX) return '<span class="marca x">✕</span>';
-  return '<span class="marca c">✓</span>';
+function traduzidoDe(n){ return (modoLista && MAPA_LISTA[n]!==undefined) ? MAPA_LISTA[n] : n; }
+// REGRA DA JOGADA - TRAVA A COLUNA ATÉ ACERTAR:
+// Saiu 5 -> pisca 20 (col 2) -> começa a jogada com coluna 2 travada
+// Saiu 11 (col 2) -> mesma coluna -> ✕, continua na MESMA jogada, coluna continua 2
+// Pisca 24 (col 3), mas a jogada ainda é a do 20
+// Próximo for col 3 -> diferente da 2 -> ✓ CERTO, aí sim acaba a jogada
+// Só depois do ✓ que começa jogada nova, com a coluna do traduzido desse ✓
+function calcularMarcas(crono){
+  let marcas=new Array(crono.length).fill('');
+  if(crono.length===0) return marcas;
+  let jogadaCol = colunaDe(traduzidoDe(crono[0]));
+  for(let i=1;i<crono.length;i++){
+    let cClicado = colunaDe(crono[i]);
+    if(cClicado===jogadaCol){
+      marcas[i]='<span class="marca x">✕</span>';
+    } else {
+      marcas[i]='<span class="marca c">✓</span>';
+      jogadaCol = colunaDe(traduzidoDe(crono[i]));
+    }
+  }
+  return marcas;
 }
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO\n1 vira 0, 2 vira 11, 3 vira 17...':'MODO NORMAL\nClicou 1 anota 1, clicou 2 anota 2...'); render(); }
@@ -249,10 +257,7 @@ function salvarSnapshot(){
 function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
 function render(){
   let crono=[...histClique];
-  let marcas=crono.map((n,i)=>{
-    if(i===crono.length-1) return '';
-    return marcaDoPiscando(n, crono[i+1]);
-  });
+  let marcas=calcularMarcas(crono);
   let esq = crono.map((n,i)=>({n,marca:marcas[i]})).reverse().slice(0,7);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map(o=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
   let pausado = estaPausado();

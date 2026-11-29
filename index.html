@@ -41,7 +41,10 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.5);z-index:2;animation:piscar 0.7s infinite}
+.cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
+.cell-mesa.piscando.azul-piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, 0 0 22px #00E5FF, inset 0 0 12px rgba(255,215,0,0.5);animation:piscar 0.7s infinite}
 @keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
+@keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
 .pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
@@ -52,6 +55,8 @@ body{touch-action:pan-x pan-y}
 .pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
 .pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
 .pista-num.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.6);z-index:2;animation:piscar 0.7s infinite}
+.pista-num.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.6);z-index:2;animation:piscarAzul 0.8s infinite}
+.pista-num.piscando.azul-piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, 0 0 22px #00E5FF;animation:piscar 0.7s infinite}
 .pista-lado{display:flex;flex-direction:column}
 .pista-lado .pista-num{flex:1}
 .pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
@@ -169,12 +174,6 @@ const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
 const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
 function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1.includes(n)) return 1; if(COL3.includes(n)) return 3; return 0; }
 function traduzidoDe(n){ return (modoLista && MAPA_LISTA[n]!==undefined) ? MAPA_LISTA[n] : n; }
-// REGRA DA JOGADA - TRAVA A COLUNA ATÉ ACERTAR:
-// Saiu 5 -> pisca 20 (col 2) -> começa a jogada com coluna 2 travada
-// Saiu 11 (col 2) -> mesma coluna -> ✕, continua na MESMA jogada, coluna continua 2
-// Pisca 24 (col 3), mas a jogada ainda é a do 20
-// Próximo for col 3 -> diferente da 2 -> ✓ CERTO, aí sim acaba a jogada
-// Só depois do ✓ que começa jogada nova, com a coluna do traduzido desse ✓
 function calcularMarcas(crono){
   let marcas=new Array(crono.length).fill('');
   if(crono.length===0) return marcas;
@@ -189,6 +188,17 @@ function calcularMarcas(crono){
     }
   }
   return marcas;
+}
+function jogadaColAtual(crono){
+  if(crono.length===0) return 0;
+  let jogadaCol = colunaDe(traduzidoDe(crono[0]));
+  for(let i=1;i<crono.length;i++){
+    let cClicado = colunaDe(crono[i]);
+    if(cClicado!==jogadaCol){
+      jogadaCol = colunaDe(traduzidoDe(crono[i]));
+    }
+  }
+  return jogadaCol;
 }
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO\n1 vira 0, 2 vira 11, 3 vira 17...':'MODO NORMAL\nClicou 1 anota 1, clicou 2 anota 2...'); render(); }
@@ -219,7 +229,8 @@ function devePiscar(n){
 }
 function criarPistaNum(n){
   let d=document.createElement('div');
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(devePiscar(n)?' piscando':'');
+  let colAzul = jogadaColAtual(histClique);
+  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(devePiscar(n)?' piscando':'')+(colAzul!==0 && colunaDe(n)===colAzul ? ' azul-piscando':'');
   d.onclick=()=>{ pick(n); };
   d.innerHTML=`<span>${n}</span>`;
   return d;
@@ -258,20 +269,22 @@ function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</d
 function render(){
   let crono=[...histClique];
   let marcas=calcularMarcas(crono);
+  let colAzul = jogadaColAtual(crono);
   let esq = crono.map((n,i)=>({n,marca:marcas[i]})).reverse().slice(0,7);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map(o=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
   let pausado = estaPausado();
   document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
+  let colDasLinhas=[3,2,1];
   let zeroClass='cell-mesa zero';
   if(devePiscar(0)) zeroClass+=' piscando';
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
-  linhas.forEach(linha=>{ linha.forEach(n=>{
+  linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(devePiscar(n)?' piscando':'')+destaque; d.onclick=()=>pick(n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(devePiscar(n)?' piscando':'')+(colAzul!==0 && colunaDe(n)===colAzul ? ' azul-piscando':'')+destaque; d.onclick=()=>pick(n);
     d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
-  }); let t=document.createElement('div'); t.className='cell-mesa to1'; t.innerText='2 to 1'; grid.appendChild(t); });
+  }); let t=document.createElement('div'); t.className='cell-mesa to1'+(colAzul!==0 && colDasLinhas[idxLinha]===colAzul ? ' azul-piscando':''); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
   if(hist.length===0){ document.getElementById('prevBolas').innerHTML=''; return; }
   document.getElementById('prevBolas').innerHTML=hist.map(n=>bolaPequena(n)).join('');

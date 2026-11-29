@@ -35,6 +35,8 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.amarelo{border:3px solid #FFD700!important;box-shadow:0 0 12px #FFD700, inset 0 0 10px rgba(255,215,0,0.4);z-index:2}
+.cell-mesa.piscando{border:3px solid #FFD700!important;box-shadow:0 0 12px #FFD700, inset 0 0 10px rgba(255,215,0,0.4);z-index:2;animation:piscar 0.8s infinite}
+@keyframes piscar{0%,100%{opacity:1}50%{opacity:0.35}}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
 .pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
@@ -282,11 +284,16 @@ function render(){
   if(hist.length<10){ previsaoAtual=[]; doisParaJogar=[]; }
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
-  let zeroDiv=document.createElement('div'); zeroDiv.className='cell-mesa zero'+(previsaoAtual.includes(0)?' amarelo':''); zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
+  let piscando = hist.length>0 && hist.length<10;
+  let zeroClass='cell-mesa zero';
+  if(hist.length>=10 && previsaoAtual.includes(0)) zeroClass+=' amarelo';
+  else if(piscando && hist.includes(0)) zeroClass+=' piscando';
+  let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach(linha=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let isAmarelo = previsaoAtual.includes(n);
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isAmarelo?' amarelo':'')+destaque; d.onclick=()=>pick(n);
+    let isAmarelo = hist.length>=10 && previsaoAtual.includes(n);
+    let isPiscando = piscando && hist.includes(n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isAmarelo?' amarelo':'')+(isPiscando?' piscando':'')+destaque; d.onclick=()=>pick(n);
     let html = `<span>${n}</span>`;
     d.innerHTML = html; grid.appendChild(d);
   }); let t=document.createElement('div'); t.className='cell-mesa to1'; t.innerText='2 to 1'; grid.appendChild(t); });

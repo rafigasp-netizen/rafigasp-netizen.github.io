@@ -21,7 +21,6 @@ body{touch-action:pan-x pan-y}
 .bola-top.amarelo{border-color:#FFD700!important;box-shadow:0 0 10px #FFD700}
 .bola-top.pequena{width:28px;height:28px;min-width:28px;font-size:12px;border-width:1.5px}
 .btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
-.btn-roleta{background:#111;border:2px solid #D4AF37;color:#D4AF37;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
 .btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0}
 .col-esq{display:flex;flex-direction:column;gap:4px;min-height:0}
@@ -35,8 +34,8 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.amarelo{border:3px solid #FFD700!important;box-shadow:0 0 12px #FFD700, inset 0 0 10px rgba(255,215,0,0.4);z-index:2}
-.cell-mesa.piscando{border:3px solid #FFD700!important;box-shadow:0 0 12px #FFD700, inset 0 0 10px rgba(255,215,0,0.4);z-index:2;animation:piscar 0.8s infinite}
-@keyframes piscar{0%,100%{opacity:1}50%{opacity:0.35}}
+.cell-mesa.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.5);z-index:2;animation:piscar 0.7s infinite}
+@keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
 .pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
@@ -89,7 +88,6 @@ body{touch-action:pan-x pan-y}
     <div class="logo">‹ RAFIGASP<small>COACH DA ROLETA</small></div>
     <div class="quadrado-azul" onclick="trocarModoLista()"><div id="prevBolas" style="display:flex;gap:3px;flex-wrap:nowrap;justify-content:center;align-items:center"></div></div>
     <button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🇪🇺 CARTÃO<br>EUROPEU</button>
-    <button class="btn-roleta" onclick="abrirRoleta()">🎡 ROLETA</button>
     <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
     <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
   </div>
@@ -118,12 +116,6 @@ body{touch-action:pan-x pan-y}
   <div class="pista-legenda"><span>🟡 AMARELO = PRA JOGAR</span></div>
   <div class="pista-info" id="pistaInfo">Toque num número da pista para adicionar • Toque num setor para acender na mesa</div>
   <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">FECHAR ✕</button></div>
-</div>
-<div id="roletaOverlay">
-  <div class="roleta-titulo">🎡 ROLETA EUROPEIA<small>0 a 36 • Só 1 zero • Mesa normal</small></div>
-  <div class="roleta-wrap"><div class="seta-roleta">⬇️</div><div id="roleta"></div><div class="roleta-centro"><span>ÚLTIMO NÚMERO</span><b id="roletaCentro">-</b><span id="roletaCor">-</span></div></div>
-  <div style="color:#aaa;font-size:12px;text-align:center">Toque num número da roleta para adicionar ele<br>ou toque na mesa que a roleta gira junto</div>
-  <div class="roleta-botoes"><button class="btn-roleta2" onclick="girarRoleta()">🎡 GIRAR</button><button class="btn-fechar" onclick="fecharRoleta()">FECHAR ✕</button></div>
 </div>
 <script>
 let zoomLevel=1;
@@ -230,7 +222,11 @@ if(histClique.length===0 && hist.length>0){ histClique=[...hist]; }
 let previsaoAtual = JSON.parse(localStorage.getItem('previsaoTravada')||'[]');
 let confAtual = localStorage.getItem('confTravada') || '--%';
 let hotSet = new Set(), coldSet = new Set();
-let anguloRoleta = 0;
+let undoStack = [];
+function salvarSnapshot(){
+  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], previsaoAtual:[...previsaoAtual], doisParaJogar:[...doisParaJogar], motivo2:motivo2}));
+  if(undoStack.length>100) undoStack.shift();
+}
 function bolaHTML(n, cls='bola-top'){ let fixo = previsaoAtual.includes(n) ? ' amarelo' : ''; return `<div class="${cls} ${cor(n)}${fixo}">${n}</div>`; }
 function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
 function proximoAmarelo(hot){
@@ -243,29 +239,6 @@ function proximoAmarelo(hot){
   return Math.floor(Math.random()*37);
 }
 function salvarPrevisao(){ localStorage.setItem('previsaoTravada', JSON.stringify(previsaoAtual)); localStorage.setItem('confTravada', confAtual); }
-function montarRoleta(){
-  let r=document.getElementById('roleta'); r.innerHTML='';
-  let ultimo = hist.length? hist[hist.length-1] : null;
-  RODA.forEach((n,i)=>{
-    let ang = (i/37)*360;
-    let d=document.createElement('div'); d.className='pocket '+cor(n)+(n===ultimo?' ultimo':''); d.innerText=n;
-    d.style.transform=`rotate(${ang}deg) translateY(-170px) rotate(${-ang}deg)`;
-    d.onclick=()=>{ pick(n); fecharRoleta(); };
-    r.appendChild(d);
-  });
-  for(let i=0;i<37;i++){ let s=document.createElement('div'); s.style.cssText=`position:absolute;left:50%;top:50%;width:4px;height:4px;background:#D4AF37;border-radius:50%;transform:rotate(${i*360/37+5}deg) translateY(-190px)`; r.appendChild(s); }
-  document.getElementById('roletaCentro').innerText = ultimo===null?'—':ultimo;
-  document.getElementById('roletaCor').innerText = ultimo===null?'Digite um número':(ultimo===0?'VERDE • ZERO':(REDS.includes(ultimo)?'VERMELHO':'PRETO'));
-}
-function abrirRoleta(){ montarRoleta(); document.getElementById('roletaOverlay').classList.add('aberto'); }
-function fecharRoleta(){ document.getElementById('roletaOverlay').classList.remove('aberto'); }
-function girarRoleta(){
-  let n = Math.floor(Math.random()*37);
-  let idx = RODA.indexOf(n);
-  anguloRoleta += 720 + (idx*360/37);
-  document.getElementById('roleta').style.transform=`rotate(${anguloRoleta}deg)`;
-  setTimeout(()=>{ pick(n); montarRoleta(); }, 1250);
-}
 function render(){
   let esq = [...histClique].reverse().slice(0,7);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map(n=>`<div class="num ${cor(n)}" onclick="pick(${n})">${n}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
@@ -278,21 +251,19 @@ function render(){
   if(hist.length>=10 && previsaoAtual.length===0){
     let r=calcular2ParaJogar(); doisParaJogar=r.dois; motivo2=r.motivo; previsaoAtual=[...r.dois]; salvarPrevisao();
   }
-  if(hist.length<10 && previsaoAtual.length>0 && hist.length!==0){
-    if(doisParaJogar.length===0 && previsaoAtual.length===0){}
-  }
   if(hist.length<10){ previsaoAtual=[]; doisParaJogar=[]; }
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
+  let ultimoDigitado = hist.length>0 ? hist[hist.length-1] : null;
   let piscando = hist.length>0 && hist.length<10;
   let zeroClass='cell-mesa zero';
   if(hist.length>=10 && previsaoAtual.includes(0)) zeroClass+=' amarelo';
-  else if(piscando && hist.includes(0)) zeroClass+=' piscando';
+  else if(piscando && ultimoDigitado===0) zeroClass+=' piscando';
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach(linha=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
     let isAmarelo = hist.length>=10 && previsaoAtual.includes(n);
-    let isPiscando = piscando && hist.includes(n);
+    let isPiscando = piscando && ultimoDigitado===n;
     let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isAmarelo?' amarelo':'')+(isPiscando?' piscando':'')+destaque; d.onclick=()=>pick(n);
     let html = `<span>${n}</span>`;
     d.innerHTML = html; grid.appendChild(d);
@@ -308,6 +279,7 @@ function render(){
   document.getElementById('prevBolas').innerHTML=previsaoAtual.map(n=>bolaHTML(n)).join('');
 }
 function pick(n){
+  salvarSnapshot();
   let real = traduzir(n);
   let acertou = previsaoAtual.includes(real);
   hist.push(real); histClique.push(n);
@@ -335,9 +307,17 @@ function pick(n){
   }
   render();
 }
-function removerUltimo(){ hist.pop(); histClique.pop(); localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); if(hist.length<10){ previsaoAtual=[]; doisParaJogar=[]; salvarPrevisao(); } render(); }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; confAtual='--%'; setorAtivo=null; hotSet=new Set(); coldSet=new Set(); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); localStorage.removeItem('histA'); localStorage.removeItem('histB'); localStorage.removeItem('histGeralCron'); localStorage.removeItem('cntA'); localStorage.removeItem('cntB'); render(); }
-render(); montarPista(); montarRoleta();
+function removerUltimo(){
+  if(undoStack.length===0){ if(hist.length===0) return; hist.pop(); histClique.pop(); }
+  else{
+    let s = JSON.parse(undoStack.pop());
+    hist = [...s.hist]; histClique = [...s.histClique]; previsaoAtual = [...s.previsaoAtual]; doisParaJogar = [...s.doisParaJogar]; motivo2 = s.motivo2;
+  }
+  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); salvarPrevisao();
+  render();
+}
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; confAtual='--%'; setorAtivo=null; hotSet=new Set(); coldSet=new Set(); undoStack=[]; localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); localStorage.removeItem('histA'); localStorage.removeItem('histB'); localStorage.removeItem('histGeralCron'); localStorage.removeItem('cntA'); localStorage.removeItem('cntB'); render(); }
+render(); montarPista();
 </script>
 </body>
 </html>

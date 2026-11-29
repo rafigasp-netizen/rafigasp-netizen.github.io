@@ -60,6 +60,26 @@ body{touch-action:pan-x pan-y}
 .btn-pista-dourado{background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 #virar{display:none;position:fixed;inset:0;background:#0a0f1a;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
 @media (orientation: portrait){ #virar{display:flex} }
+.overlayAnim{display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;overflow:hidden}
+.overlayAnim.mostrar{display:flex}
+.overlayAnim.atencao{background:rgba(0,0,0,0.85)}
+.overlayAnim.acerto{background:rgba(0,40,0,0.88)}
+.cardAnim{background:#111;border:4px solid #FFD700;border-radius:24px;padding:26px 22px;text-align:center;max-width:92vw;box-shadow:0 0 40px rgba(255,215,0,0.6);animation:pop 0.4s ease}
+.cardAnim.verde{border-color:#00E676;box-shadow:0 0 50px rgba(0,230,118,0.7)}
+@keyframes pop{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.tituloAtencao{font-size:52px;font-weight:900;color:#FFD700;letter-spacing:2px;animation:atencaoPisca 0.7s infinite, tremer 0.4s infinite}
+@keyframes atencaoPisca{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.08)}}
+@keyframes tremer{0%,100%{translate:0 0}25%{translate:-3px 0}75%{translate:3px 0}}
+.tituloAcerto{font-size:52px;font-weight:900;color:#00E676;animation:pula 0.6s infinite}
+@keyframes pula{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.12) rotate(2deg)}}
+.numsAtencao{font-size:26px;font-weight:900;color:#fff;margin:14px 0;line-height:1.4}
+.subAtencao{color:#FFD700;font-size:16px;font-weight:700}
+.numAcerto{width:110px;height:110px;border-radius:50%;background:#00a000;border:5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;margin:14px auto;box-shadow:0 0 30px #00E676;animation:girar 1s infinite}
+@keyframes girar{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.1)}}
+.btnAnim{background:#FFD700;color:#000;border:0;padding:14px 36px;border-radius:14px;font-size:20px;font-weight:900;cursor:pointer;margin-top:16px;animation:atencaoPisca 1s infinite}
+.btnAnim.verde{background:#00E676}
+.confete{position:absolute;top:-20px;width:10px;height:18px;opacity:0.9;animation:cair linear forwards}
+@keyframes cair{to{transform:translateY(110vh) rotate(720deg);opacity:0.9}}
 </style>
 </head>
 <body>
@@ -98,8 +118,35 @@ body{touch-action:pan-x pan-y}
   </div>
   <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
 </div>
+<div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao">Os 10 estão PISCANDO na mesa!<br>Espere acertar um deles!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
+<div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">TAVA PISCANDO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
 <script>
 function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
+function fecharAtencao(){ document.getElementById('overlayAtencao').classList.remove('mostrar'); }
+function fecharAcerto(){ document.getElementById('overlayAcerto').classList.remove('mostrar'); }
+function mostrarAtencao(){
+  document.getElementById('atencaoNums').innerText = hist.join('  •  ');
+  document.getElementById('overlayAtencao').classList.add('mostrar');
+  setTimeout(fecharAtencao, 4000);
+}
+function soltarConfete(){
+  let box=document.getElementById('confeteBox'); box.innerHTML='';
+  let cores=['#FFD700','#00E676','#FF1744','#00E5FF','#FF9100','#FFFFFF'];
+  for(let i=0;i<60;i++){
+    let c=document.createElement('div'); c.className='confete';
+    c.style.left=Math.random()*100+'%'; c.style.background=cores[i%cores.length];
+    c.style.animationDuration=(1.5+Math.random()*2)+'s'; c.style.animationDelay=(Math.random()*0.5)+'s';
+    c.style.transform='rotate('+Math.random()*360+'deg)';
+    box.appendChild(c);
+  }
+}
+function mostrarAcerto(n, listaAntes){
+  document.getElementById('acertoNum').innerText=n;
+  document.getElementById('acertoNums').innerText='Os 10 eram: '+listaAntes.join(', ');
+  document.getElementById('overlayAcerto').classList.add('mostrar');
+  soltarConfete();
+  setTimeout(fecharAcerto, 5000);
+}
 let zoomLevel=1;
 function aplicaZoom(){ let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); let i=document.getElementById('zoomInfo'); i.textContent='Zoom '+Math.round(zoomLevel*100)+'%'; i.style.display='block'; setTimeout(()=>i.style.display='none',1000); }
 function zoomMais(e){e&&e.stopPropagation();zoomLevel=Math.min(2.5,zoomLevel+0.15);aplicaZoom();}
@@ -200,9 +247,11 @@ function pick(n){
     histClique.push(n);
     localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
     if(hist.includes(n)){
-      alert('✅ ACERTOU! Saiu '+n+'! Tava piscando!\n\nOs 10 eram: '+hist.join(', ')+'\n\nZerando e começando de novo do zero!');
+      let listaAntes=[...hist];
       hist=[]; ultimoForaLista=null; undoStack=[];
       localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
+      render();
+      mostrarAcerto(n, listaAntes);
     } else {
       ultimoForaLista = n;
     }
@@ -219,8 +268,9 @@ function pick(n){
   hist.push(real); histClique.push(n);
   localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);
   if(hist.length===10){
-    alert('🎯 CHEGOU EM 10!\n\nOs 10: '+hist.join(', ')+'\n\nAgora os 10 ficam PISCANDO na mesa até acertar um deles!');
-    render(); return;
+    render();
+    mostrarAtencao();
+    return;
   }
   render();
 }

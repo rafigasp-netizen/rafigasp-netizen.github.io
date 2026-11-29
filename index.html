@@ -19,7 +19,6 @@ body{touch-action:pan-x pan-y}
 .quadrado-azul.pausado{border-color:#FFD700!important;box-shadow:0 0 14px rgba(255,215,0,0.6)}
 .bola-top{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
 .bola-top.red{background:#b50000}.bola-top.black{background:#222}.bola-top.green{background:#00a000}
-.bola-top.amarelo{border-color:#FFD700!important;box-shadow:0 0 10px #FFD700}
 .bola-top.pequena{width:28px;height:28px;min-width:28px;font-size:12px;border-width:1.5px}
 .btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
 .btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
@@ -34,21 +33,17 @@ body{touch-action:pan-x pan-y}
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
-.cell-mesa.amarelo{border:3px solid #FFD700!important;box-shadow:0 0 12px #FFD700, inset 0 0 10px rgba(255,215,0,0.4);z-index:2}
 .cell-mesa.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.5);z-index:2;animation:piscar 0.7s infinite}
 @keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
 .pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
-.pista-sub{color:#888;font-size:12px}
 .pista{width:min(96vw,860px);background:#fff;border:2px solid #ccc;border-radius:100px;padding:0;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
 .pista-top,.pista-bottom{display:grid;grid-template-columns:repeat(17,1fr)}
 .pista-meio{display:grid;grid-template-columns:52px 1fr 52px}
 .pista-num{height:46px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,0.3);position:relative;flex-direction:column;line-height:1}
 .pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
 .pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
-.pista-num.amarelo{border:3px solid #FFD700!important;box-shadow:0 0 10px #FFD700, inset 0 0 8px rgba(255,215,0,0.5);z-index:2}
-.pista-num .mini{font-size:8px;font-weight:900;line-height:1}
 .pista-lado{display:flex;flex-direction:column}
 .pista-lado .pista-num{flex:1}
 .pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
@@ -98,7 +93,7 @@ body{touch-action:pan-x pan-y}
     </div>
     <div class="pista-bottom" id="pistaBottom"></div>
   </div>
-  <div class="pista-legenda"><span>🟡 AMARELO = PRA JOGAR</span></div>
+  <div class="pista-legenda"><span>🟡 PISCANDO = OS 10</span></div>
   <div class="pista-info" id="pistaInfo">Toque num número da pista para adicionar • Toque num setor para acender na mesa</div>
   <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">FECHAR ✕</button></div>
 </div>
@@ -130,61 +125,25 @@ const SETORES={
   zero:{nome:'ZERO SPIEL', nums:[26,0,32,15,3,35]}
 };
 let setorAtivo=null;
-let doisParaJogar=[];
-let motivo2='';
 let ultimoForaLista=null;
-function estaPausado(){ return hist.length>=10 && previsaoAtual.length>0; }
+function estaPausado(){ return hist.length>=10; }
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-function getHotCold(){
-  let counts={}; hist.forEach(n=>counts[n]=(counts[n]||0)+1);
-  let arr=[]; for(let i=0;i<=36;i++) arr.push({n:i,qtd:counts[i]||0});
-  let hot=[...arr].sort((a,b)=>b.qtd-a.qtd).slice(0,10);
-  let cold=[...arr].sort((a,b)=>a.qtd-b.qtd).slice(0,10);
-  return {counts, hot:new Set(hot.filter(h=>h.qtd>0).map(h=>h.n)), cold:new Set(cold.map(c=>c.n))};
-}
-function calcular2ParaJogar(){
-  if(hist.length<10) return {dois:[], motivo:''};
-  let ult10 = hist.slice(-10);
-  let counts={}; ult10.forEach(n=>counts[n]=(counts[n]||0)+1);
-  let arr=[]; for(let i=0;i<=36;i++) if(counts[i]) arr.push({n:i,qtd:counts[i]});
-  arr.sort((a,b)=>b.qtd-a.qtd);
-  let ultimo = hist[hist.length-1];
-  let pos = RODA.indexOf(ultimo);
-  let vizDir = RODA[(pos+1)%37];
-  let vizEsq = RODA[(pos+36)%37];
-  let n1 = (arr.length && arr[0].qtd>=2) ? arr[0].n : vizDir;
-  let n2 = null;
-  if(!ult10.includes(vizDir) && vizDir!==n1) n2=vizDir;
-  else if(!ult10.includes(vizEsq) && vizEsq!==n1) n2=vizEsq;
-  else if(arr.length>1) n2=arr[1].n;
-  else n2=vizEsq;
-  if(n2===n1) n2 = vizEsq===n1 ? vizDir : vizEsq;
-  let motivo = 'Últimos 10: '+ult10.join(', ')+' • ';
-  if(arr.length && arr[0].qtd>=2) motivo+='1º = '+n1+' repetiu '+arr[0].qtd+'x nos 10';
-  else motivo+='1º = '+n1+' vizinho do último '+ultimo;
-  motivo+=' • 2º = '+n2+' vizinho que não saiu nos 10';
-  return {dois:[n1,n2].sort((a,b)=>a-b), motivo};
-}
-function criarPistaNum(n, counts, hot, cold){
+function criarPistaNum(n){
   let d=document.createElement('div');
-  let isAmarelo = previsaoAtual.includes(n);
-  d.className='pista-num '+cor(n)+(isAmarelo?' amarelo':'')+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'');
+  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'');
   d.onclick=()=>{ pick(n); };
-  let html=`<span>${n}</span>`;
-  if(isAmarelo) html+=`<span class="mini" style="color:#FFD700">★ PRA JOGAR</span>`;
-  d.innerHTML=html;
+  d.innerHTML=`<span>${n}</span>`;
   return d;
 }
 function montarPista(){
-  let hc=getHotCold();
   let top=document.getElementById('pistaTop'); top.innerHTML='';
-  PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n, hc.counts, hc.hot, hc.cold)));
+  PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n)));
   let bot=document.getElementById('pistaBottom'); bot.innerHTML='';
-  PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n, hc.counts, hc.hot, hc.cold)));
+  PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n)));
   let esq=document.getElementById('pistaEsq'); esq.innerHTML='';
-  PISTA_ESQ.forEach(n=>esq.appendChild(criarPistaNum(n, hc.counts, hc.hot, hc.cold)));
+  PISTA_ESQ.forEach(n=>esq.appendChild(criarPistaNum(n)));
   let dir=document.getElementById('pistaDir'); dir.innerHTML='';
-  PISTA_DIR.forEach(n=>dir.appendChild(criarPistaNum(n, hc.counts, hc.hot, hc.cold)));
+  PISTA_DIR.forEach(n=>dir.appendChild(criarPistaNum(n)));
   if(setorAtivo){
     document.querySelectorAll('.pista-setor').forEach(el=>{ if(el.dataset.setor===setorAtivo) el.classList.add('ativo'); });
   }
@@ -207,50 +166,37 @@ function fecharPistaEAplicar(){ fecharPista(); render(); }
 let hist = JSON.parse(localStorage.getItem('historico_rafigasp')||'[]');
 let histClique = JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
 if(histClique.length===0 && hist.length>0){ histClique=[...hist]; }
-let previsaoAtual = JSON.parse(localStorage.getItem('previsaoTravada')||'[]');
-let confAtual = localStorage.getItem('confTravada') || '--%';
-let hotSet = new Set(), coldSet = new Set();
 let undoStack = [];
 function salvarSnapshot(){
-  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], previsaoAtual:[...previsaoAtual], doisParaJogar:[...doisParaJogar], motivo2:motivo2, ultimoForaLista:ultimoForaLista}));
+  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], ultimoForaLista:ultimoForaLista}));
   if(undoStack.length>100) undoStack.shift();
 }
-function bolaHTML(n, cls='bola-top'){ let fixo = previsaoAtual.includes(n) ? ' amarelo' : ''; return `<div class="${cls} ${cor(n)}${fixo}">${n}</div>`; }
 function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
-function salvarPrevisao(){ localStorage.setItem('previsaoTravada', JSON.stringify(previsaoAtual)); localStorage.setItem('confTravada', confAtual); }
 function render(){
   let esq = [...histClique].reverse().slice(0,7);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map(n=>`<div class="num ${cor(n)}" onclick="pick(${n})">${n}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
-  let counts={}; hist.forEach(n=>counts[n]=(counts[n]||0)+1);
-  let arr=[]; for(let i=0;i<=36;i++) arr.push({n:i,qtd:counts[i]||0});
-  let hot=[...arr].sort((a,b)=>b.qtd-a.qtd).slice(0,10);
-  let cold=[...arr].sort((a,b)=>a.qtd-b.qtd).slice(0,10);
-  hotSet = new Set(hot.filter(h=>h.qtd>0).map(h=>h.n));
-  coldSet = new Set(cold.map(c=>c.n));
   let pausado = estaPausado();
   document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
   let ultimoDigitado = hist.length>0 ? hist[hist.length-1] : null;
   let numeroPiscando = ultimoForaLista!==null ? ultimoForaLista : ultimoDigitado;
-  let piscando = !pausado && ((hist.length>0 && hist.length<10) || ultimoForaLista!==null);
   let zeroClass='cell-mesa zero';
-  if(previsaoAtual.includes(0) && pausado) zeroClass+=' amarelo';
-  else if(piscando && numeroPiscando===0) zeroClass+=' piscando';
+  if(pausado && hist.includes(0)) zeroClass+=' piscando';
+  else if(!pausado && ultimoForaLista!==null && numeroPiscando===0) zeroClass+=' piscando';
+  else if(!pausado && hist.length>0 && hist.length<10 && numeroPiscando===0) zeroClass+=' piscando';
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach(linha=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let isAmarelo = pausado && previsaoAtual.includes(n);
-    let isPiscando = piscando && numeroPiscando===n;
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isAmarelo?' amarelo':'')+(isPiscando?' piscando':'')+destaque; d.onclick=()=>pick(n);
-    let html = `<span>${n}</span>`;
-    d.innerHTML = html; grid.appendChild(d);
+    let isPiscando = false;
+    if(pausado) isPiscando = hist.includes(n);
+    else if(ultimoForaLista!==null) isPiscando = (numeroPiscando===n);
+    else if(hist.length>0 && hist.length<10) isPiscando = (numeroPiscando===n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isPiscando?' piscando':'')+destaque; d.onclick=()=>pick(n);
+    d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
   }); let t=document.createElement('div'); t.className='cell-mesa to1'; t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
-  if(hist.length===0){
-    previsaoAtual=[]; doisParaJogar=[]; confAtual='--%';
-    document.getElementById('prevBolas').innerHTML=''; return;
-  }
+  if(hist.length===0){ document.getElementById('prevBolas').innerHTML=''; return; }
   document.getElementById('prevBolas').innerHTML=hist.map(n=>bolaPequena(n)).join('');
 }
 function pick(n){
@@ -265,11 +211,10 @@ function pick(n){
   if(estaPausado()){
     histClique.push(n);
     localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
-    if(previsaoAtual.includes(real)){
-      let dois = [...previsaoAtual];
-      alert('✅ ACERTOU! Saiu '+real+'!\n\nOs 2 pausados eram: '+dois.join(' e ')+'\n\nZerando e começando de novo do zero!');
-      hist=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; ultimoForaLista=null; undoStack=[];
-      localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); salvarPrevisao();
+    if(hist.includes(real)){
+      alert('✅ ACERTOU! Saiu '+real+'! Tava nos 10 piscando!\n\nOs 10 eram: '+hist.join(', ')+'\n\nZerando e começando de novo do zero!');
+      hist=[]; ultimoForaLista=null; undoStack=[];
+      localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
     } else {
       ultimoForaLista = real;
     }
@@ -279,8 +224,7 @@ function pick(n){
   hist.push(real); histClique.push(n);
   localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);
   if(hist.length===10){
-    let r=calcular2ParaJogar(); doisParaJogar=r.dois; motivo2=r.motivo; previsaoAtual=[...r.dois]; salvarPrevisao();
-    alert('🎯 CHEGOU EM 10! PAUSADO!\n\nÚltimos 10: '+hist.slice(-10).join(', ')+'\n\n2 PRA JOGAR PAUSADOS: '+r.dois.join(' e ')+'\n\nFicou travado até acertar!');
+    alert('🎯 CHEGOU EM 10!\n\nOs 10: '+hist.join(', ')+'\n\nAgora os 10 ficam PISCANDO na mesa até acertar um deles!');
     render(); return;
   }
   render();
@@ -289,12 +233,12 @@ function removerUltimo(){
   if(undoStack.length===0){ if(hist.length===0 && histClique.length===0) return; if(histClique.length>hist.length){ histClique.pop(); } else { hist.pop(); histClique.pop(); } }
   else{
     let s = JSON.parse(undoStack.pop());
-    hist = [...s.hist]; histClique = [...s.histClique]; previsaoAtual = [...s.previsaoAtual]; doisParaJogar = [...s.doisParaJogar]; motivo2 = s.motivo2; ultimoForaLista = s.ultimoForaLista;
+    hist = [...s.hist]; histClique = [...s.histClique]; ultimoForaLista = s.ultimoForaLista;
   }
-  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); salvarPrevisao();
+  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
   render();
 }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; confAtual='--%'; setorAtivo=null; hotSet=new Set(); coldSet=new Set(); undoStack=[]; ultimoForaLista=null; localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); localStorage.removeItem('histA'); localStorage.removeItem('histB'); localStorage.removeItem('histGeralCron'); localStorage.removeItem('cntA'); localStorage.removeItem('cntB'); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; setorAtivo=null; undoStack=[]; ultimoForaLista=null; localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); render(); }
 render(); montarPista();
 </script>
 </body>

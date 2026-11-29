@@ -16,6 +16,7 @@ body{touch-action:pan-x pan-y}
 .zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
 .quadrado-azul{flex:1;display:flex;gap:3px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 6px;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 12px rgba(0,229,255,0.3);cursor:pointer;flex-wrap:nowrap}
+.quadrado-azul.pausado{border-color:#FFD700!important;box-shadow:0 0 14px rgba(255,215,0,0.6)}
 .bola-top{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
 .bola-top.red{background:#b50000}.bola-top.black{background:#222}.bola-top.green{background:#00a000}
 .bola-top.amarelo{border-color:#FFD700!important;box-shadow:0 0 10px #FFD700}
@@ -70,7 +71,7 @@ body{touch-action:pan-x pan-y}
   <div class="topo">
     <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
     <div class="logo">‹ RAFIGASP<small>COACH DA ROLETA</small></div>
-    <div class="quadrado-azul" onclick="trocarModoLista()"><div id="prevBolas" style="display:flex;gap:3px;flex-wrap:nowrap;justify-content:center;align-items:center"></div></div>
+    <div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="prevBolas" style="display:flex;gap:3px;flex-wrap:nowrap;justify-content:center;align-items:center"></div></div>
     <button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🇪🇺 CARTÃO<br>EUROPEU</button>
     <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
     <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
@@ -132,6 +133,7 @@ let setorAtivo=null;
 let doisParaJogar=[];
 let motivo2='';
 let ultimoForaLista=null;
+function estaPausado(){ return hist.length>=10 && previsaoAtual.length>0; }
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
 function getHotCold(){
   let counts={}; hist.forEach(n=>counts[n]=(counts[n]||0)+1);
@@ -215,15 +217,6 @@ function salvarSnapshot(){
 }
 function bolaHTML(n, cls='bola-top'){ let fixo = previsaoAtual.includes(n) ? ' amarelo' : ''; return `<div class="${cls} ${cor(n)}${fixo}">${n}</div>`; }
 function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
-function proximoAmarelo(hot){
-  let ultimo = hist.length? hist[hist.length-1] : 0; let pos = RODA.indexOf(ultimo);
-  let candidatos=[];
-  if(hot && hot.length) candidatos.push(...hot.map(h=>h.n));
-  if(pos>=0){ for(let k=1;k<=18;k++){ candidatos.push(RODA[(pos+k)%37]); candidatos.push(RODA[(pos+37-k)%37]); } }
-  for(let i=0;i<=36;i++) candidatos.push(i);
-  for(let c of candidatos){ if(!previsaoAtual.includes(c)) return c; }
-  return Math.floor(Math.random()*37);
-}
 function salvarPrevisao(){ localStorage.setItem('previsaoTravada', JSON.stringify(previsaoAtual)); localStorage.setItem('confTravada', confAtual); }
 function render(){
   let esq = [...histClique].reverse().slice(0,7);
@@ -234,22 +227,20 @@ function render(){
   let cold=[...arr].sort((a,b)=>a.qtd-b.qtd).slice(0,10);
   hotSet = new Set(hot.filter(h=>h.qtd>0).map(h=>h.n));
   coldSet = new Set(cold.map(c=>c.n));
-  if(hist.length>=10 && previsaoAtual.length===0){
-    let r=calcular2ParaJogar(); doisParaJogar=r.dois; motivo2=r.motivo; previsaoAtual=[...r.dois]; salvarPrevisao();
-  }
-  if(hist.length<10){ previsaoAtual=[]; doisParaJogar=[]; }
+  let pausado = estaPausado();
+  document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
   let ultimoDigitado = hist.length>0 ? hist[hist.length-1] : null;
   let numeroPiscando = ultimoForaLista!==null ? ultimoForaLista : ultimoDigitado;
-  let piscando = (hist.length>0 && hist.length<10) || ultimoForaLista!==null;
+  let piscando = !pausado && ((hist.length>0 && hist.length<10) || ultimoForaLista!==null);
   let zeroClass='cell-mesa zero';
-  if(hist.length>=10 && previsaoAtual.includes(0)) zeroClass+=' amarelo';
+  if(previsaoAtual.includes(0) && pausado) zeroClass+=' amarelo';
   else if(piscando && numeroPiscando===0) zeroClass+=' piscando';
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach(linha=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let isAmarelo = hist.length>=10 && previsaoAtual.includes(n);
+    let isAmarelo = pausado && previsaoAtual.includes(n);
     let isPiscando = piscando && numeroPiscando===n;
     let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isAmarelo?' amarelo':'')+(isPiscando?' piscando':'')+destaque; d.onclick=()=>pick(n);
     let html = `<span>${n}</span>`;
@@ -260,10 +251,7 @@ function render(){
     previsaoAtual=[]; doisParaJogar=[]; confAtual='--%';
     document.getElementById('prevBolas').innerHTML=''; return;
   }
-  if(hist.length<10){
-    document.getElementById('prevBolas').innerHTML=hist.map(n=>bolaPequena(n)).join(''); return;
-  }
-  document.getElementById('prevBolas').innerHTML=previsaoAtual.map(n=>bolaHTML(n)).join('');
+  document.getElementById('prevBolas').innerHTML=hist.map(n=>bolaPequena(n)).join('');
 }
 function pick(n){
   salvarSnapshot();
@@ -273,31 +261,27 @@ function pick(n){
     localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
     render(); return;
   }
-  ultimoForaLista = null;
   let real = traduzir(n);
-  let acertou = previsaoAtual.includes(real);
-  hist.push(real); histClique.push(n);
-  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);
-  let counts={}; hist.forEach(x=>counts[x]=(counts[x]||0)+1);
-  let arr=[]; for(let i=0;i<=36;i++) arr.push({n:i,qtd:counts[i]||0});
-  let hot=[...arr].sort((a,b)=>b.qtd-a.qtd).slice(0,10);
-  if(hist.length===10){
-    let r=calcular2ParaJogar(); doisParaJogar=r.dois; motivo2=r.motivo; previsaoAtual=[...r.dois]; salvarPrevisao();
-    alert('🎯 CHEGOU EM 10! AUTOMÁTICO!\n\nÚltimos 10: '+hist.slice(-10).join(', ')+'\n\n2 PRA JOGAR: '+r.dois.join(' e '));
+  if(estaPausado()){
+    histClique.push(n);
+    localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+    if(previsaoAtual.includes(real)){
+      let dois = [...previsaoAtual];
+      alert('✅ ACERTOU! Saiu '+real+'!\n\nOs 2 pausados eram: '+dois.join(' e ')+'\n\nZerando e começando de novo do zero!');
+      hist=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; ultimoForaLista=null; undoStack=[];
+      localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); salvarPrevisao();
+    } else {
+      ultimoForaLista = real;
+    }
     render(); return;
   }
-  if(hist.length<10){ previsaoAtual=[]; doisParaJogar=[]; salvarPrevisao(); render(); return; }
-  if(acertou){
-    let qtdAntes = previsaoAtual.length;
-    previsaoAtual=[];
-    let r=calcular2ParaJogar(); doisParaJogar=r.dois; motivo2=r.motivo; previsaoAtual=[...r.dois];
-    salvarPrevisao();
-    alert('✅ ACERTOU! Saiu '+real+'! Tinha acumulado '+qtdAntes+'. ZEROU!\n\n🎯 Novos 2 pra jogar: '+previsaoAtual.join(' e '));
-  } else {
-    let novo = proximoAmarelo(hot);
-    if(!previsaoAtual.includes(novo)) previsaoAtual.push(novo);
-    previsaoAtual.sort((a,b)=>a-b);
-    salvarPrevisao();
+  ultimoForaLista = null;
+  hist.push(real); histClique.push(n);
+  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);
+  if(hist.length===10){
+    let r=calcular2ParaJogar(); doisParaJogar=r.dois; motivo2=r.motivo; previsaoAtual=[...r.dois]; salvarPrevisao();
+    alert('🎯 CHEGOU EM 10! PAUSADO!\n\nÚltimos 10: '+hist.slice(-10).join(', ')+'\n\n2 PRA JOGAR PAUSADOS: '+r.dois.join(' e ')+'\n\nFicou travado até acertar!');
+    render(); return;
   }
   render();
 }

@@ -29,8 +29,11 @@ body{touch-action:pan-x pan-y}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0}
 .col-esq{display:flex;flex-direction:column;gap:4px;min-height:0}
 .btn-remover{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:7px 4px;border-radius:8px;font-size:10px;text-align:center;font-weight:900;cursor:pointer;line-height:1.2}
-.col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex:1;display:flex;align-items:center;justify-content:center;min-height:44px}
+.col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative}
 .col-esq .num.red{background:#6b0000}.col-esq .num.black{background:#222}.col-esq .num.green{background:#00a000}
+.marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;line-height:1;text-shadow:0 0 6px #000}
+.marca.x{color:#FF1744}
+.marca.c{color:#00E676}
 .btn-premium{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:8px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px}
 .mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden}
 .grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0;overflow:hidden}
@@ -157,6 +160,27 @@ wrap.addEventListener('touchstart',e=>{ if(e.touches.length===2){ let dx=e.touch
 wrap.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinchDist>0){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; let d=Math.sqrt(dx*dx+dy*dy); zoomLevel=Math.min(2.5,Math.max(1,pinchStart*(d/pinchDist))); let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); } },{passive:true});
 let lastTap=0; wrap.addEventListener('touchend',()=>{ let n=Date.now(); if(n-lastTap<350){ zoomLevel=1; aplicaZoom(); } lastTap=n; });
 const MAPA_LISTA={1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:30,14:25,15:29,16:28,17:2,18:22,19:34,20:4,21:27,22:21,23:9,24:23,25:7};
+// COLUNAS DA ROLETA - 25 É COLUNA 1!
+// COLUNA 1: 1,4,7,10,13,16,19,22,25,28,31,34
+// COLUNA 2: 2,5,8,11,14,17,20,23,26,29,32,35
+// COLUNA 3: 3,6,9,12,15,18,21,24,27,30,33,36
+const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
+const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
+const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
+function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1.includes(n)) return 1; if(COL3.includes(n)) return 3; return 0; }
+// REGRA NOVA: compara com o número anterior (o que tava piscando amarelo)
+// Mesma coluna do anterior = ✕ ERRO (vermelho)
+// Coluna diferente do anterior = ✓ CERTO / ACERTO (verde)
+// Primeiro número e o 0 ficam sem marca
+function marcaComparada(realAtual, realAnterior){
+  if(realAnterior===null||realAnterior===undefined) return '';
+  if(realAtual===0||realAnterior===0) return '';
+  let cAtual=colunaDe(realAtual), cAnt=colunaDe(realAnterior);
+  if(cAtual===0||cAnt===0) return '';
+  if(cAtual===cAnt) return '<span class="marca x">✕</span>';
+  return '<span class="marca c">✓</span>';
+}
+function realDeClicado(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO\n1 vira 0, 2 vira 11, 3 vira 17...':'MODO NORMAL\nClicou 1 anota 1, clicou 2 anota 2...'); render(); }
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
@@ -223,8 +247,13 @@ function salvarSnapshot(){
 }
 function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
 function render(){
-  let esq = [...histClique].reverse().slice(0,7);
-  document.getElementById('colEsq').innerHTML = esq.length ? esq.map(n=>`<div class="num ${cor(n)}" onclick="pick(${n})">${n}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
+  let crono=[...histClique];
+  let marcas=crono.map((n,i)=>{
+    if(i===0) return '';
+    return marcaComparada(realDeClicado(n), realDeClicado(crono[i-1]));
+  });
+  let esq = crono.map((n,i)=>({n,marca:marcas[i]})).reverse().slice(0,7);
+  document.getElementById('colEsq').innerHTML = esq.length ? esq.map(o=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
   let pausado = estaPausado();
   document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';

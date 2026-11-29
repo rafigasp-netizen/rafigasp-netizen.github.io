@@ -201,6 +201,18 @@ function render(){
 }
 function pick(n){
   salvarSnapshot();
+  if(estaPausado()){
+    histClique.push(n);
+    localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+    if(hist.includes(n)){
+      alert('✅ ACERTOU! Saiu '+n+'! Tava piscando!\n\nOs 10 eram: '+hist.join(', ')+'\n\nZerando e começando de novo do zero!');
+      hist=[]; ultimoForaLista=null; undoStack=[];
+      localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
+    } else {
+      ultimoForaLista = n;
+    }
+    render(); return;
+  }
   if(!estaNaLista(n)){
     histClique.push(n);
     ultimoForaLista = n;
@@ -208,18 +220,6 @@ function pick(n){
     render(); return;
   }
   let real = traduzir(n);
-  if(estaPausado()){
-    histClique.push(n);
-    localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
-    if(hist.includes(real)){
-      alert('✅ ACERTOU! Saiu '+real+'! Tava nos 10 piscando!\n\nOs 10 eram: '+hist.join(', ')+'\n\nZerando e começando de novo do zero!');
-      hist=[]; ultimoForaLista=null; undoStack=[];
-      localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
-    } else {
-      ultimoForaLista = real;
-    }
-    render(); return;
-  }
   ultimoForaLista = null;
   hist.push(real); histClique.push(n);
   localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);

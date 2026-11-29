@@ -200,6 +200,15 @@ function jogadaColAtual(crono){
   }
   return jogadaCol;
 }
+// AZUL = AS DUAS COLUNAS PRA JOGAR (as que NÃO são a da jogada)
+// Jogada na coluna 2 -> azul nas colunas 1 e 3
+// Jogada na coluna 1 -> azul nas colunas 2 e 3
+function ehColunaParaJogar(n, jogadaCol){
+  let c = colunaDe(n);
+  if(c===0) return false;
+  if(jogadaCol===0) return false;
+  return c!==jogadaCol;
+}
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO\n1 vira 0, 2 vira 11, 3 vira 17...':'MODO NORMAL\nClicou 1 anota 1, clicou 2 anota 2...'); render(); }
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
@@ -229,8 +238,8 @@ function devePiscar(n){
 }
 function criarPistaNum(n){
   let d=document.createElement('div');
-  let colAzul = jogadaColAtual(histClique);
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(devePiscar(n)?' piscando':'')+(colAzul!==0 && colunaDe(n)===colAzul ? ' azul-piscando':'');
+  let colJogada = jogadaColAtual(histClique);
+  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(devePiscar(n)?' piscando':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'');
   d.onclick=()=>{ pick(n); };
   d.innerHTML=`<span>${n}</span>`;
   return d;
@@ -269,7 +278,7 @@ function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</d
 function render(){
   let crono=[...histClique];
   let marcas=calcularMarcas(crono);
-  let colAzul = jogadaColAtual(crono);
+  let colJogada = jogadaColAtual(crono);
   let esq = crono.map((n,i)=>({n,marca:marcas[i]})).reverse().slice(0,7);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map(o=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
   let pausado = estaPausado();
@@ -282,9 +291,9 @@ function render(){
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(devePiscar(n)?' piscando':'')+(colAzul!==0 && colunaDe(n)===colAzul ? ' azul-piscando':'')+destaque; d.onclick=()=>pick(n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(devePiscar(n)?' piscando':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+destaque; d.onclick=()=>pick(n);
     d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
-  }); let t=document.createElement('div'); t.className='cell-mesa to1'+(colAzul!==0 && colDasLinhas[idxLinha]===colAzul ? ' azul-piscando':''); t.innerText='2 to 1'; grid.appendChild(t); });
+  }); let t=document.createElement('div'); t.className='cell-mesa to1'+(colJogada!==0 && colDasLinhas[idxLinha]!==colJogada ? ' azul-piscando':''); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
   if(hist.length===0){ document.getElementById('prevBolas').innerHTML=''; return; }
   document.getElementById('prevBolas').innerHTML=hist.map(n=>bolaPequena(n)).join('');

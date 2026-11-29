@@ -60,22 +60,6 @@ body{touch-action:pan-x pan-y}
 .pista-botoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .btn-pista{background:#333;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 .btn-pista-dourado{background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
-#roletaOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
-#roletaOverlay.aberto{display:flex}
-.roleta-titulo{color:#D4AF37;font-weight:900;font-size:16px;text-align:center}
-.roleta-titulo small{display:block;color:#aaa;font-size:11px;font-weight:400}
-.roleta-wrap{position:relative;width:min(88vw,420px);height:min(88vw,420px)}
-#roleta{width:100%;height:100%;border-radius:50%;border:6px solid #D4AF37;position:relative;overflow:hidden;transition:transform 1.2s cubic-bezier(0.15,0.9,0.25,1);background:#111;box-shadow:0 0 30px rgba(212,175,55,0.4)}
-.pocket{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-16px 0 0 -16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;border:2px solid #fff;color:#fff}
-.pocket.red{background:#b50000}.pocket.black{background:#222}.pocket.green{background:#00a000}
-.pocket.ultimo{border-color:#FFD700!important;box-shadow:0 0 14px #FFD700;transform:scale(1.25);z-index:2}
-.roleta-centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:110px;height:110px;background:#0a0f1a;border:3px solid #D4AF37;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;text-align:center}
-.roleta-centro b{font-size:34px;color:#fff;line-height:1}
-.roleta-centro span{font-size:10px;color:#D4AF37}
-.seta-roleta{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:28px;z-index:4;filter:drop-shadow(0 0 6px #FFD700)}
-.roleta-botoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.btn-roleta2{background:#D4AF37;color:#000;border:0;padding:12px 18px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
-.btn-fechar{background:#222;color:#fff;border:1px solid #888;padding:12px 18px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 #virar{display:none;position:fixed;inset:0;background:#0a0f1a;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
 @media (orientation: portrait){ #virar{display:flex} }
 </style>
@@ -131,6 +115,7 @@ const MAPA_LISTA={1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO\n1 vira 0, 2 vira 11, 3 vira 17...':'MODO NORMAL\nClicou 1 anota 1, clicou 2 anota 2...'); render(); }
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
+function estaNaLista(n){ return modoLista ? (MAPA_LISTA[n]!==undefined) : true; }
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 const RODA=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const PISTA_TOP=[5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3];
@@ -146,6 +131,7 @@ const SETORES={
 let setorAtivo=null;
 let doisParaJogar=[];
 let motivo2='';
+let ultimoForaLista=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
 function getHotCold(){
   let counts={}; hist.forEach(n=>counts[n]=(counts[n]||0)+1);
@@ -224,7 +210,7 @@ let confAtual = localStorage.getItem('confTravada') || '--%';
 let hotSet = new Set(), coldSet = new Set();
 let undoStack = [];
 function salvarSnapshot(){
-  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], previsaoAtual:[...previsaoAtual], doisParaJogar:[...doisParaJogar], motivo2:motivo2}));
+  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], previsaoAtual:[...previsaoAtual], doisParaJogar:[...doisParaJogar], motivo2:motivo2, ultimoForaLista:ultimoForaLista}));
   if(undoStack.length>100) undoStack.shift();
 }
 function bolaHTML(n, cls='bola-top'){ let fixo = previsaoAtual.includes(n) ? ' amarelo' : ''; return `<div class="${cls} ${cor(n)}${fixo}">${n}</div>`; }
@@ -255,15 +241,16 @@ function render(){
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
   let ultimoDigitado = hist.length>0 ? hist[hist.length-1] : null;
-  let piscando = hist.length>0 && hist.length<10;
+  let numeroPiscando = ultimoForaLista!==null ? ultimoForaLista : ultimoDigitado;
+  let piscando = (hist.length>0 && hist.length<10) || ultimoForaLista!==null;
   let zeroClass='cell-mesa zero';
   if(hist.length>=10 && previsaoAtual.includes(0)) zeroClass+=' amarelo';
-  else if(piscando && ultimoDigitado===0) zeroClass+=' piscando';
+  else if(piscando && numeroPiscando===0) zeroClass+=' piscando';
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach(linha=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
     let isAmarelo = hist.length>=10 && previsaoAtual.includes(n);
-    let isPiscando = piscando && ultimoDigitado===n;
+    let isPiscando = piscando && numeroPiscando===n;
     let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(isAmarelo?' amarelo':'')+(isPiscando?' piscando':'')+destaque; d.onclick=()=>pick(n);
     let html = `<span>${n}</span>`;
     d.innerHTML = html; grid.appendChild(d);
@@ -280,6 +267,13 @@ function render(){
 }
 function pick(n){
   salvarSnapshot();
+  if(!estaNaLista(n)){
+    histClique.push(n);
+    ultimoForaLista = n;
+    localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+    render(); return;
+  }
+  ultimoForaLista = null;
   let real = traduzir(n);
   let acertou = previsaoAtual.includes(real);
   hist.push(real); histClique.push(n);
@@ -308,15 +302,15 @@ function pick(n){
   render();
 }
 function removerUltimo(){
-  if(undoStack.length===0){ if(hist.length===0) return; hist.pop(); histClique.pop(); }
+  if(undoStack.length===0){ if(hist.length===0 && histClique.length===0) return; if(histClique.length>hist.length){ histClique.pop(); } else { hist.pop(); histClique.pop(); } }
   else{
     let s = JSON.parse(undoStack.pop());
-    hist = [...s.hist]; histClique = [...s.histClique]; previsaoAtual = [...s.previsaoAtual]; doisParaJogar = [...s.doisParaJogar]; motivo2 = s.motivo2;
+    hist = [...s.hist]; histClique = [...s.histClique]; previsaoAtual = [...s.previsaoAtual]; doisParaJogar = [...s.doisParaJogar]; motivo2 = s.motivo2; ultimoForaLista = s.ultimoForaLista;
   }
   localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); salvarPrevisao();
   render();
 }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; confAtual='--%'; setorAtivo=null; hotSet=new Set(); coldSet=new Set(); undoStack=[]; localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); localStorage.removeItem('histA'); localStorage.removeItem('histB'); localStorage.removeItem('histGeralCron'); localStorage.removeItem('cntA'); localStorage.removeItem('cntB'); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; confAtual='--%'; setorAtivo=null; hotSet=new Set(); coldSet=new Set(); undoStack=[]; ultimoForaLista=null; localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); localStorage.removeItem('histA'); localStorage.removeItem('histB'); localStorage.removeItem('histGeralCron'); localStorage.removeItem('cntA'); localStorage.removeItem('cntB'); render(); }
 render(); montarPista();
 </script>
 </body>

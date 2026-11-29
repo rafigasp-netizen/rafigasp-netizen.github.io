@@ -223,6 +223,8 @@ function abrirPista(){ montarPista(); document.getElementById('pistaOverlay').cl
 function fecharPista(){ document.getElementById('pistaOverlay').classList.remove('aberto'); }
 function fecharPistaEAplicar(){ fecharPista(); render(); }
 let hist = JSON.parse(localStorage.getItem('historico_rafigasp')||'[]');
+let histClique = JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
+if(histClique.length===0 && hist.length>0){ histClique=[...hist]; }
 let previsaoAtual = JSON.parse(localStorage.getItem('previsaoTravada')||'[]');
 let confAtual = localStorage.getItem('confTravada') || '--%';
 let hotSet = new Set(), coldSet = new Set();
@@ -263,7 +265,7 @@ function girarRoleta(){
   setTimeout(()=>{ pick(n); montarRoleta(); }, 1250);
 }
 function render(){
-  let esq = [...hist].reverse().slice(0,7);
+  let esq = [...histClique].reverse().slice(0,7);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map(n=>`<div class="num ${cor(n)}" onclick="pick(${n})">${n}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
   let counts={}; hist.forEach(n=>counts[n]=(counts[n]||0)+1);
   let arr=[]; for(let i=0;i<=36;i++) arr.push({n:i,qtd:counts[i]||0});
@@ -301,7 +303,8 @@ function render(){
 function pick(n){
   let real = traduzir(n);
   let acertou = previsaoAtual.includes(real);
-  hist.push(real); localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('ultimo_rafigasp',real);
+  hist.push(real); histClique.push(n);
+  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);
   let counts={}; hist.forEach(x=>counts[x]=(counts[x]||0)+1);
   let arr=[]; for(let i=0;i<=36;i++) arr.push({n:i,qtd:counts[i]||0});
   let hot=[...arr].sort((a,b)=>b.qtd-a.qtd).slice(0,10);
@@ -325,8 +328,8 @@ function pick(n){
   }
   render();
 }
-function removerUltimo(){ hist.pop(); localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); if(hist.length<10){ previsaoAtual=[]; doisParaJogar=[]; salvarPrevisao(); } render(); }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; confAtual='--%'; setorAtivo=null; hotSet=new Set(); coldSet=new Set(); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); localStorage.removeItem('histA'); localStorage.removeItem('histB'); localStorage.removeItem('histGeralCron'); localStorage.removeItem('cntA'); localStorage.removeItem('cntB'); render(); }
+function removerUltimo(){ hist.pop(); histClique.pop(); localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); if(hist.length<10){ previsaoAtual=[]; doisParaJogar=[]; salvarPrevisao(); } render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; previsaoAtual=[]; doisParaJogar=[]; motivo2=''; confAtual='--%'; setorAtivo=null; hotSet=new Set(); coldSet=new Set(); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); localStorage.removeItem('histA'); localStorage.removeItem('histB'); localStorage.removeItem('histGeralCron'); localStorage.removeItem('cntA'); localStorage.removeItem('cntB'); render(); }
 render(); montarPista(); montarRoleta();
 </script>
 </body>

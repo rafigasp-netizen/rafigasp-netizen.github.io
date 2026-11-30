@@ -310,17 +310,11 @@ function render(){
   }); let t=document.createElement('div'); t.className='cell-mesa to1'+(colJogada!==0 && colDasLinhas[idxLinha]!==colJogada ? ' azul-piscando':''); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
   if(histClique.length===0){ document.getElementById('primeiroFixo').innerHTML=''; document.getElementById('prevBolas').innerHTML=''; return; }
-  // TOPO: PRIMEIRO GRANDE + TRADUZIDO DELE DO LADO + RESTO
-  // Ex: clicou 6 -> [ 6 GRANDE ] 12 ...
-  // Ex: clicou 5 -> [ 5 GRANDE ] 20 ...
-  // Ex: clicou 1 -> [ 1 GRANDE ] 0 ...
+  // CORRIGIDO: PRIMEIRO GRANDE = CLICADO / 10 DO LADO = TRADUZIDOS COMO ANTES
+  // Ex: clicou 6 -> [ 6 GRANDE ] 12, 21, 6, 9, 1, 0, 5, 29, 5, 5 ...
   let primeiro = histClique[0];
   document.getElementById('primeiroFixo').innerHTML = `<div class="primeiro-fixo ${cor(primeiro)}">${primeiro}</div>`;
-  let traduzidoPrimeiro = traduzir(primeiro);
-  let lado = [];
-  if(modoLista && MAPA_LISTA[primeiro]!==undefined){ lado.push(traduzidoPrimeiro); }
-  lado = lado.concat(histClique.slice(1));
-  document.getElementById('prevBolas').innerHTML = lado.slice(0,10).map(n=>bolaPequena(n)).join('');
+  document.getElementById('prevBolas').innerHTML = hist.slice(0,10).map(n=>bolaPequena(n)).join('');
 }
 function pick(n){
   salvarSnapshot();

@@ -2,346 +2,165 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP PREMIUM - PAISAGEM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roleta - Jogadas</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
-html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
-body{touch-action:pan-x pan-y}
-#wrap{width:100%;height:100vh;height:100dvh;overflow:auto;-webkit-overflow-scrolling:touch}
-#app{width:100%;height:100%;min-height:100%;display:flex;flex-direction:column;padding:5px;gap:5px;transform-origin:top left;will-change:transform}
-.topo{display:flex;gap:5px;align-items:center;height:62px;flex-shrink:0}
-.logo{font-size:13px;font-weight:900;color:#D4AF37;line-height:1.1;white-space:nowrap}
-.logo small{font-size:9px;color:#888;font-weight:400;display:block}
-.zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
-.quadrado-azul{flex:1;display:flex;gap:3px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 6px;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 12px rgba(0,229,255,0.3);cursor:pointer;flex-wrap:nowrap}
-.quadrado-azul.pausado{border-color:#FFD700!important;box-shadow:0 0 14px rgba(255,215,0,0.6)}
-.bola-top{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
-.bola-top.red{background:#b50000}.bola-top.black{background:#222}.bola-top.green{background:#00a000}
-.bola-top.pequena{width:28px;height:28px;min-width:28px;font-size:12px;border-width:1.5px}
-.btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
-.btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
-.meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0}
-.col-esq{display:flex;flex-direction:column;gap:4px;min-height:0}
-.btn-remover{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:7px 4px;border-radius:8px;font-size:10px;text-align:center;font-weight:900;cursor:pointer;line-height:1.2}
-.col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative}
-.col-esq .num.red{background:#6b0000}.col-esq .num.black{background:#222}.col-esq .num.green{background:#00a000}
-.marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;line-height:1;text-shadow:0 0 6px #000}
-.marca.x{color:#FF1744}
-.marca.c{color:#00E676}
-.btn-premium{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:8px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px}
-.mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden}
-.grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0;overflow:hidden}
-.cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
-.cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
-.cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
-.cell-mesa.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.5);z-index:2;animation:piscar 0.7s infinite}
-.cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
-.cell-mesa.piscando.azul-piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, 0 0 22px #00E5FF, inset 0 0 12px rgba(255,215,0,0.5);animation:piscar 0.7s infinite}
-@keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
-@keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-#pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
-#pistaOverlay.aberto{display:flex}
-.pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
-.pista{width:min(96vw,860px);background:#fff;border:2px solid #ccc;border-radius:100px;padding:0;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
-.pista-top,.pista-bottom{display:grid;grid-template-columns:repeat(17,1fr)}
-.pista-meio{display:grid;grid-template-columns:52px 1fr 52px}
-.pista-num{height:46px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,0.3);position:relative;flex-direction:column;line-height:1}
-.pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
-.pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
-.pista-num.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.6);z-index:2;animation:piscar 0.7s infinite}
-.pista-num.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.6);z-index:2;animation:piscarAzul 0.8s infinite}
-.pista-num.piscando.azul-piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, 0 0 22px #00E5FF;animation:piscar 0.7s infinite}
-.pista-lado{display:flex;flex-direction:column}
-.pista-lado .pista-num{flex:1}
-.pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
-.pista-setor{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:#666;font-weight:400;cursor:pointer;padding:8px 4px;line-height:1.2;border-right:1px solid #ddd;background:#fff}
-.pista-setor:last-child{border-right:0}
-.pista-setor.ativo{background:#FFF9C4;color:#000;font-weight:900}
-.pista-botoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.btn-pista{background:#333;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
-.btn-pista-dourado{background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
-#virar{display:none;position:fixed;inset:0;background:#0a0f1a;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
-@media (orientation: portrait){ #virar{display:flex} }
-.overlayAnim{display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;overflow:hidden}
-.overlayAnim.mostrar{display:flex}
-.overlayAnim.atencao{background:rgba(0,0,0,0.85)}
-.overlayAnim.acerto{background:rgba(0,40,0,0.88)}
-.cardAnim{background:#111;border:4px solid #FFD700;border-radius:24px;padding:26px 22px;text-align:center;max-width:92vw;box-shadow:0 0 40px rgba(255,215,0,0.6);animation:pop 0.4s ease}
-.cardAnim.verde{border-color:#00E676;box-shadow:0 0 50px rgba(0,230,118,0.7)}
-@keyframes pop{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-.tituloAtencao{font-size:52px;font-weight:900;color:#FFD700;letter-spacing:2px;animation:atencaoPisca 0.7s infinite, tremer 0.4s infinite}
-@keyframes atencaoPisca{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.08)}}
-@keyframes tremer{0%,100%{translate:0 0}25%{translate:-3px 0}75%{translate:3px 0}}
-.tituloAcerto{font-size:52px;font-weight:900;color:#00E676;animation:pula 0.6s infinite}
-@keyframes pula{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.12) rotate(2deg)}}
-.numsAtencao{font-size:26px;font-weight:900;color:#fff;margin:14px 0;line-height:1.4}
-.subAtencao{color:#FFD700;font-size:16px;font-weight:700}
-.numAcerto{width:110px;height:110px;border-radius:50%;background:#00a000;border:5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;margin:14px auto;box-shadow:0 0 30px #00E676;animation:girar 1s infinite}
-@keyframes girar{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.1)}}
-.btnAnim{background:#FFD700;color:#000;border:0;padding:14px 36px;border-radius:14px;font-size:20px;font-weight:900;cursor:pointer;margin-top:16px;animation:atencaoPisca 1s infinite}
-.btnAnim.verde{background:#00E676}
-.confete{position:absolute;top:-20px;width:10px;height:18px;opacity:0.9;animation:cair linear forwards}
-@keyframes cair{to{transform:translateY(110vh) rotate(720deg);opacity:0.9}}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+  body{background:#0a0a0a;color:#fff;padding:10px}
+  .topo{display:flex;align-items:center;gap:8px;background:#111;padding:10px;border-radius:12px}
+  /* CÍRCULO - PRIMEIRO NÚMERO FIXO */
+  .circulo{width:48px;height:48px;min-width:48px;border-radius:50%;border:3px solid red;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;background:#1a1a1a}
+  .hist-topo{display:flex;gap:6px;flex:1;overflow:hidden}
+  .bola{width:40px;height:40px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-weight:bold}
+  .bola.vermelho{background:#c00}
+  button{cursor:pointer;border:none;border-radius:10px;padding:12px;background:#222;color:#fff;font-size:18px}
+  button:active{background:#444}
+  .limpar{background:#333;font-size:14px;padding:8px 12px}
+  .conteudo{display:flex;gap:10px;margin-top:12px}
+  .col-esq{flex:1;background:#111;border-radius:12px;padding:10px}
+  .col-dir{flex:1.2;background:#111;border-radius:12px;padding:10px}
+  .linha{display:flex;align-items:center;gap:8px;background:#1c1c1c;padding:8px;border-radius:8px;margin-bottom:6px}
+  .linha .num{width:32px;height:32px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-weight:bold}
+  .ok{color:#0f0;font-weight:bold} .x{color:#f00;font-weight:bold}
+  .entrada{margin-top:12px;background:#111;padding:12px;border-radius:12px}
+  .entrada input{width:100%;padding:14px;font-size:22px;border-radius:10px;border:none;background:#222;color:#fff;text-align:center;margin-bottom:10px}
+  .teclado{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .jogada-atual{margin-top:12px;background:#1a2a1a;border:1px solid #0f0;padding:12px;border-radius:12px;text-align:center}
+  .jogada-atual b{font-size:22px}
+  .aviso{font-size:12px;color:#aaa;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
-<div id="virar"><span style="font-size:60px">🔄</span><b style="font-size:22px;color:#D4AF37">VIRE O CELULAR</b><p style="color:#aaa;font-size:13px">Esse modelo é em PAISAGEM.<br>Vire o celular deitado para usar igual a foto.</p><button onclick="document.getElementById('virar').style.display='none'" style="background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900">USAR ASSIM MESMO</button></div>
-<div id="wrap"><div id="app">
+
+  <!-- BARRA DE CIMA -->
   <div class="topo">
-    <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
-    <div class="logo">‹ RAFIGASP<small>COACH DA ROLETA</small></div>
-    <div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="prevBolas" style="display:flex;gap:3px;flex-wrap:nowrap;justify-content:center;align-items:center"></div></div>
-    <button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU</button>
-    <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
-    <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
-    <div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
+    <div class="circulo" id="circulo"></div>
+    <div class="hist-topo" id="histTopo"></div>
+    <button class="limpar" onclick="limpar()">Limpar</button>
   </div>
-  <div class="meio">
-    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq" style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0"></div><div class="btn-premium">App<br>Premium</div></div>
-    <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
-  </div>
-</div></div>
-<div class="zoomInfo" id="zoomInfo"></div>
-<div id="pistaOverlay">
-  <div class="pista-titulo">European Roulette</div>
-  <div class="pista">
-    <div class="pista-top" id="pistaTop"></div>
-    <div class="pista-meio">
-      <div class="pista-lado" id="pistaEsq"></div>
-      <div class="pista-centro">
-        <div class="pista-setor" data-setor="serie58" onclick="clicarSetor('serie58',this)">SERIE 5/8</div>
-        <div class="pista-setor" data-setor="orphelins" onclick="clicarSetor('orphelins',this)">ORPHELINS</div>
-        <div class="pista-setor" data-setor="serie023" onclick="clicarSetor('serie023',this)">SERIE 0/2/3</div>
-        <div class="pista-setor" data-setor="zero" onclick="clicarSetor('zero',this)">ZERO SPIEL</div>
-      </div>
-      <div class="pista-lado" id="pistaDir"></div>
+
+  <div class="conteudo">
+    <div class="col-esq">
+      <div style="text-align:center;margin-bottom:8px;color:#aaa">Histórico</div>
+      <div id="listaEsq"></div>
     </div>
-    <div class="pista-bottom" id="pistaBottom"></div>
+    <div class="col-dir">
+      <div style="text-align:center;margin-bottom:8px">Jogada Atual</div>
+      <div id="jogadaAtual" style="text-align:center">Digite o 1º número</div>
+      <div class="aviso">Primeiro número fica fixo no círculo vermelho em cima</div>
+    </div>
   </div>
-  <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
-</div>
-<div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao">Os 10 estão PISCANDO na mesa!<br>Espere acertar um deles!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
-<div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">TAVA PISCANDO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
+
+  <div class="entrada">
+    <input id="inputNum" type="number" placeholder="Digite o número (0-36)" />
+    <div class="teclado" id="teclado"></div>
+  </div>
+
 <script>
-function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
-function fecharAtencao(){ document.getElementById('overlayAtencao').classList.remove('mostrar'); }
-function fecharAcerto(){ document.getElementById('overlayAcerto').classList.remove('mostrar'); }
-function mostrarAtencao(){
-  document.getElementById('atencaoNums').innerText = hist.join('  •  ');
-  document.getElementById('overlayAtencao').classList.add('mostrar');
-  setTimeout(fecharAtencao, 4000);
-}
-function soltarConfete(){
-  let box=document.getElementById('confeteBox'); box.innerHTML='';
-  let cores=['#FFD700','#00E676','#FF1744','#00E5FF','#FF9100','#FFFFFF'];
-  for(let i=0;i<60;i++){
-    let c=document.createElement('div'); c.className='confete';
-    c.style.left=Math.random()*100+'%'; c.style.background=cores[i%cores.length];
-    c.style.animationDuration=(1.5+Math.random()*2)+'s'; c.style.animationDelay=(Math.random()*0.5)+'s';
-    c.style.transform='rotate('+Math.random()*360+'deg)';
-    box.appendChild(c);
+  // MAPA DE TRADUÇÃO - igual do seu app
+  const MAPA = {1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:30,14:25,15:29,16:28,17:2,18:22,19:34,20:4,21:27,22:21,23:9,24:23,25:7};
+  function trad(n){ return MAPA[n] !== undefined ? MAPA[n] : n; }
+  function coluna(n){
+    if(n===0) return 0;
+    const c1=[1,4,7,10,13,16,19,22,25,28,31,34];
+    const c2=[2,5,8,11,14,17,20,23,26,29,32,35];
+    if(c1.includes(n)) return 1;
+    if(c2.includes(n)) return 2;
+    return 3;
   }
-}
-function mostrarAcerto(n, listaAntes){
-  document.getElementById('acertoNum').innerText=n;
-  document.getElementById('acertoNums').innerText='Os 10 eram: '+listaAntes.join(', ');
-  document.getElementById('overlayAcerto').classList.add('mostrar');
-  soltarConfete();
-  setTimeout(fecharAcerto, 5000);
-}
-let zoomLevel=1;
-function aplicaZoom(){ let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); let i=document.getElementById('zoomInfo'); i.textContent='Zoom '+Math.round(zoomLevel*100)+'%'; i.style.display='block'; setTimeout(()=>i.style.display='none',1000); }
-function zoomMais(e){e&&e.stopPropagation();zoomLevel=Math.min(2.5,zoomLevel+0.15);aplicaZoom();}
-function zoomMenos(e){e&&e.stopPropagation();zoomLevel=Math.max(1,zoomLevel-0.15);aplicaZoom();}
-aplicaZoom();
-let pinchDist=0,pinchStart=1; let wrap=document.getElementById('wrap');
-wrap.addEventListener('touchstart',e=>{ if(e.touches.length===2){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; pinchDist=Math.sqrt(dx*dx+dy*dy); pinchStart=zoomLevel; } },{passive:true});
-wrap.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinchDist>0){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; let d=Math.sqrt(dx*dx+dy*dy); zoomLevel=Math.min(2.5,Math.max(1,pinchStart*(d/pinchDist))); let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); } },{passive:true});
-let lastTap=0; wrap.addEventListener('touchend',()=>{ let n=Date.now(); if(n-lastTap<350){ zoomLevel=1; aplicaZoom(); } lastTap=n; });
-const MAPA_LISTA={1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:30,14:25,15:29,16:28,17:2,18:22,19:34,20:4,21:27,22:21,23:9,24:23,25:7};
-// COLUNAS DA ROLETA - 25 É COLUNA 1!
-// COLUNA 1: 1,4,7,10,13,16,19,22,25,28,31,34
-// COLUNA 2: 2,5,8,11,14,17,20,23,26,29,32,35
-// COLUNA 3: 3,6,9,12,15,18,21,24,27,30,33,36
-const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
-const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
-const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
-function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1.includes(n)) return 1; if(COL3.includes(n)) return 3; return 0; }
-function traduzidoDe(n){ return (modoLista && MAPA_LISTA[n]!==undefined) ? MAPA_LISTA[n] : n; }
-function calcularMarcas(crono){
-  let marcas=new Array(crono.length).fill('');
-  if(crono.length===0) return marcas;
-  let jogadaCol = colunaDe(traduzidoDe(crono[0]));
-  for(let i=1;i<crono.length;i++){
-    let cClicado = colunaDe(crono[i]);
-    if(cClicado===jogadaCol){
-      marcas[i]='<span class="marca x">✕</span>';
+  function ehVermelho(n){ return [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(n); }
+
+  let primeiroNumero = null;
+  let numeros = []; // todos digitados
+  let jogadas = []; // lista da esquerda
+
+  function adicionarNumero(n){
+    n = parseInt(n);
+    if(isNaN(n) || n < 0 || n > 36) return;
+
+    // TRAVA O PRIMEIRO NÚMERO NO CÍRCULO
+    if(primeiroNumero === null){
+      primeiroNumero = n;
+    }
+    numeros.push(n);
+
+    // Lógica da jogada: traduz o número e pega a coluna
+    const t = trad(n);
+    const col = coluna(t);
+
+    // Se não tem jogada aberta, abre uma
+    // Se tem, verifica se acertou (coluna diferente) ou errou (igual)
+    let ultima = jogadas[jogadas.length-1];
+    if(!ultima || ultima.fechada){
+      jogadas.push({ numero:n, traduzido:t, coluna:col, status:'aberta', fechada:false });
     } else {
-      marcas[i]='<span class="marca c">✓</span>';
-      jogadaCol = colunaDe(traduzidoDe(crono[i]));
+      // A jogada anterior era a que estava aberta
+      // Se a coluna do novo número for diferente, fecha como CERTO
+      // Se for igual, marca X e abre nova jogada com esse número
+      if(col !== ultima.coluna){
+        ultima.status = 'certo';
+        ultima.fechada = true;
+        jogadas.push({ numero:n, traduzido:t, coluna:col, status:'aberta', fechada:false });
+      } else {
+        ultima.status = 'x';
+        ultima.fechada = true;
+        jogadas.push({ numero:n, traduzido:t, coluna:col, status:'aberta', fechada:false });
+      }
     }
-  }
-  return marcas;
-}
-function jogadaColAtual(crono){
-  if(crono.length===0) return 0;
-  let jogadaCol = colunaDe(traduzidoDe(crono[0]));
-  for(let i=1;i<crono.length;i++){
-    let cClicado = colunaDe(crono[i]);
-    if(cClicado!==jogadaCol){
-      jogadaCol = colunaDe(traduzidoDe(crono[i]));
-    }
-  }
-  return jogadaCol;
-}
-// AZUL = AS DUAS COLUNAS PRA JOGAR (as que NÃO são a da jogada)
-// Jogada na coluna 2 -> azul nas colunas 1 e 3
-// Jogada na coluna 1 -> azul nas colunas 2 e 3
-function ehColunaParaJogar(n, jogadaCol){
-  let c = colunaDe(n);
-  if(c===0) return false;
-  if(jogadaCol===0) return false;
-  return c!==jogadaCol;
-}
-let modoLista=true;
-function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO\n1 vira 0, 2 vira 11, 3 vira 17...':'MODO NORMAL\nClicou 1 anota 1, clicou 2 anota 2...'); render(); }
-function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
-function estaNaLista(n){ return modoLista ? (MAPA_LISTA[n]!==undefined) : true; }
-const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
-const RODA=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-const PISTA_TOP=[5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3];
-const PISTA_BOTTOM=[8,30,11,36,13,27,6,34,17,25,2,21,4,19,15,32,0];
-const PISTA_ESQ=[10,23];
-const PISTA_DIR=[26];
-const SETORES={
-  serie58:{nome:'SERIE 5/8', nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},
-  orphelins:{nome:'ORPHELINS', nums:[1,20,14,31,9,17,34,6,13,27]},
-  serie023:{nome:'SERIE 0/2/3', nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},
-  zero:{nome:'ZERO SPIEL', nums:[26,0,32,15,3,35]}
-};
-let setorAtivo=null;
-let ultimoForaLista=null;
-function estaPausado(){ return hist.length>=10; }
-function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-function devePiscar(n){
-  if(estaPausado()) return hist.includes(n);
-  let ultimo = ultimoForaLista!==null ? ultimoForaLista : (hist.length>0 ? hist[hist.length-1] : null);
-  if(ultimoForaLista!==null) return ultimo===n;
-  if(hist.length>0 && hist.length<10) return ultimo===n;
-  return false;
-}
-function criarPistaNum(n){
-  let d=document.createElement('div');
-  let colJogada = jogadaColAtual(histClique);
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(devePiscar(n)?' piscando':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'');
-  d.onclick=()=>{ pick(n); };
-  d.innerHTML=`<span>${n}</span>`;
-  return d;
-}
-function montarPista(){
-  let top=document.getElementById('pistaTop'); top.innerHTML='';
-  PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n)));
-  let bot=document.getElementById('pistaBottom'); bot.innerHTML='';
-  PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n)));
-  let esq=document.getElementById('pistaEsq'); esq.innerHTML='';
-  PISTA_ESQ.forEach(n=>esq.appendChild(criarPistaNum(n)));
-  let dir=document.getElementById('pistaDir'); dir.innerHTML='';
-  PISTA_DIR.forEach(n=>dir.appendChild(criarPistaNum(n)));
-  if(setorAtivo){
-    document.querySelectorAll('.pista-setor').forEach(el=>{ if(el.dataset.setor===setorAtivo) el.classList.add('ativo'); });
-  }
-}
-function clicarSetor(setor, el){
-  setorAtivo = setorAtivo===setor ? null : setor;
-  document.querySelectorAll('.pista-setor').forEach(d=>d.classList.remove('ativo'));
-  if(setorAtivo){ if(el) el.classList.add('ativo'); }
-  montarPista(); render();
-}
-function abrirPista(){ montarPista(); document.getElementById('pistaOverlay').classList.add('aberto'); }
-function fecharPista(){ document.getElementById('pistaOverlay').classList.remove('aberto'); }
-function fecharPistaEAplicar(){ fecharPista(); render(); }
-let hist = JSON.parse(localStorage.getItem('historico_rafigasp')||'[]');
-let histClique = JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
-if(histClique.length===0 && hist.length>0){ histClique=[...hist]; }
-let undoStack = [];
-function salvarSnapshot(){
-  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], ultimoForaLista:ultimoForaLista}));
-  if(undoStack.length>100) undoStack.shift();
-}
-function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
-function render(){
-  let crono=[...histClique];
-  let marcas=calcularMarcas(crono);
-  let colJogada = jogadaColAtual(crono);
-  let esq = crono.map((n,i)=>({n,marca:marcas[i]})).reverse().slice(0,7);
-  document.getElementById('colEsq').innerHTML = esq.length ? esq.map(o=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
-  let pausado = estaPausado();
-  document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
-  let grid = document.getElementById('gridMesa'); grid.innerHTML='';
-  let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
-  let colDasLinhas=[3,2,1];
-  let zeroClass='cell-mesa zero';
-  if(devePiscar(0)) zeroClass+=' piscando';
-  let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
-  linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{
-    let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(devePiscar(n)?' piscando':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+destaque; d.onclick=()=>pick(n);
-    d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
-  }); let t=document.createElement('div'); t.className='cell-mesa to1'+(colJogada!==0 && colDasLinhas[idxLinha]!==colJogada ? ' azul-piscando':''); t.innerText='2 to 1'; grid.appendChild(t); });
-  if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
-  if(hist.length===0){ document.getElementById('prevBolas').innerHTML=''; return; }
-  document.getElementById('prevBolas').innerHTML=hist.map(n=>bolaPequena(n)).join('');
-}
-function pick(n){
-  salvarSnapshot();
-  if(estaPausado()){
-    histClique.push(n);
-    localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
-    if(hist.includes(n)){
-      let listaAntes=[...hist];
-      hist=[]; ultimoForaLista=null; undoStack=[];
-      localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
-      render();
-      mostrarAcerto(n, listaAntes);
-    } else {
-      ultimoForaLista = n;
-    }
-    render(); return;
-  }
-  if(!estaNaLista(n)){
-    histClique.push(n);
-    ultimoForaLista = n;
-    localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
-    render(); return;
-  }
-  let real = traduzir(n);
-  ultimoForaLista = null;
-  hist.push(real); histClique.push(n);
-  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);
-  if(hist.length===10){
     render();
-    mostrarAtencao();
-    return;
   }
-  render();
-}
-function removerUltimo(){
-  if(undoStack.length===0){ if(hist.length===0 && histClique.length===0) return; if(histClique.length>hist.length){ histClique.pop(); } else { hist.pop(); histClique.pop(); } }
-  else{
-    let s = JSON.parse(undoStack.pop());
-    hist = [...s.hist]; histClique = [...s.histClique]; ultimoForaLista = s.ultimoForaLista;
+
+  function render(){
+    // 1. CÍRCULO - PRIMEIRO NÚMERO
+    document.getElementById('circulo').textContent = primeiroNumero !== null ? primeiroNumero : '';
+
+    // 2. BARRA DE CIMA - últimos 4 depois do primeiro
+    const resto = numeros.slice(-4);
+    document.getElementById('histTopo').innerHTML = resto.map(n =>
+      `<div class="bola ${ehVermelho(n)?'vermelho':''}">${n}</div>`
+    ).join('');
+
+    // 3. LISTA DA ESQUERDA - de trás pra frente igual no print
+    document.getElementById('listaEsq').innerHTML = [...jogadas].reverse().map(j => `
+      <div class="linha">
+        <div class="num">${j.numero}</div>
+        <span>→ ${j.traduzido}</span>
+        <span style="margin-left:auto" class="${j.status==='certo'?'ok':j.status==='x'?'x':''}">
+          ${j.status==='certo'?'✓':j.status==='x'?'✕':'•'}
+        </span>
+      </div>
+    `).join('') || '<div style="color:#888;text-align:center">Vazio</div>';
+
+    // 4. JOGADA ATUAL
+    const aberta = jogadas[jogadas.length-1];
+    if(aberta){
+      const jogar = [1,2,3].filter(c=>c!==aberta.coluna);
+      document.getElementById('jogadaAtual').innerHTML =
+        `Pisca <b>${aberta.traduzido}</b> (col ${aberta.coluna})<br><br>Jogar coluna <b>${jogar.join(' e ')}</b>`;
+    }
   }
-  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+
+  function limpar(){
+    primeiroNumero = null;
+    numeros = [];
+    jogadas = [];
+    document.getElementById('inputNum').value = '';
+    render();
+  }
+
+  // Teclado 0-36
+  const tec = document.getElementById('teclado');
+  for(let i=0;i<=36;i++){
+    const b = document.createElement('button');
+    b.textContent = i;
+    b.onclick = ()=> adicionarNumero(i);
+    tec.appendChild(b);
+  }
+  document.getElementById('inputNum').addEventListener('keydown', e=>{
+    if(e.key==='Enter') adicionarNumero(e.target.value);
+  });
+
   render();
-}
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; setorAtivo=null; undoStack=[]; ultimoForaLista=null; localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); render(); }
-render(); montarPista();
 </script>
 </body>
 </html>

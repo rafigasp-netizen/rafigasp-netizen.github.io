@@ -24,7 +24,6 @@ body{touch-action:pan-x pan-y}
 .bola-top{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
 .bola-top.red{background:#b50000}.bola-top.black{background:#222}.bola-top.green{background:#00a000}
 .bola-top.pequena{width:32px;height:32px;min-width:32px;font-size:14px;border-width:1.5px}
-/* PRIMEIRO NÚMERO - CÍRCULO MAIOR E AFASTADO - MOSTRA O NÚMERO CLICADO */
 .primeiro-fixo{width:56px;height:56px;min-width:56px;border-radius:50%;border:4px solid #FF0000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;flex-shrink:0;background:#1a1a1a;margin-right:14px}
 .primeiro-fixo.red{background:#b50000}.primeiro-fixo.black{background:#222}.primeiro-fixo.green{background:#00a000}
 .btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
@@ -311,10 +310,17 @@ function render(){
   }); let t=document.createElement('div'); t.className='cell-mesa to1'+(colJogada!==0 && colDasLinhas[idxLinha]!==colJogada ? ' azul-piscando':''); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
   if(histClique.length===0){ document.getElementById('primeiroFixo').innerHTML=''; document.getElementById('prevBolas').innerHTML=''; return; }
-  // TOPO: PRIMEIRO GRANDE + 10 DO LADO - SEMPRE SALVA TUDO QUE CLICAR
+  // TOPO: PRIMEIRO GRANDE + TRADUZIDO DELE DO LADO + RESTO
+  // Ex: clicou 6 -> [ 6 GRANDE ] 12 ...
+  // Ex: clicou 5 -> [ 5 GRANDE ] 20 ...
+  // Ex: clicou 1 -> [ 1 GRANDE ] 0 ...
   let primeiro = histClique[0];
   document.getElementById('primeiroFixo').innerHTML = `<div class="primeiro-fixo ${cor(primeiro)}">${primeiro}</div>`;
-  document.getElementById('prevBolas').innerHTML = histClique.slice(1,11).map(n=>bolaPequena(n)).join('');
+  let traduzidoPrimeiro = traduzir(primeiro);
+  let lado = [];
+  if(modoLista && MAPA_LISTA[primeiro]!==undefined){ lado.push(traduzidoPrimeiro); }
+  lado = lado.concat(histClique.slice(1));
+  document.getElementById('prevBolas').innerHTML = lado.slice(0,10).map(n=>bolaPequena(n)).join('');
 }
 function pick(n){
   salvarSnapshot();

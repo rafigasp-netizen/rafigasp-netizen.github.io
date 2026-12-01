@@ -45,12 +45,10 @@ body{touch-action:pan-x pan-y}
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
-.cell-mesa.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.5);z-index:2;animation:piscar 0.7s infinite}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
-.cell-mesa.piscando.azul-piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, 0 0 22px #00E5FF, inset 0 0 12px rgba(255,215,0,0.5);animation:piscar 0.7s infinite}
-/* AMARELO PARADO - SEM PISCAR, TODO AMARELO FIXO */
 .cell-mesa.amarelo-fixo{background:#FFD700!important;color:#000!important;border:3px solid #FFD700!important;box-shadow:0 0 10px rgba(255,215,0,0.7);z-index:2}
 .cell-mesa.amarelo-fixo span{color:#000!important}
+.cell-mesa.marcado{outline:4px solid #00E676;outline-offset:-4px;z-index:3;box-shadow:0 0 14px rgba(0,230,118,0.8)}
 .cell-mesa.previsto{outline:3px solid #00E676;outline-offset:-3px;z-index:1}
 @keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
@@ -63,10 +61,9 @@ body{touch-action:pan-x pan-y}
 .pista-num{height:46px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,0.3);position:relative;flex-direction:column;line-height:1}
 .pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
 .pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
-.pista-num.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.6);z-index:2;animation:piscar 0.7s infinite}
 .pista-num.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.6);z-index:2;animation:piscarAzul 0.8s infinite}
-.pista-num.piscando.azul-piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, 0 0 22px #00E5FF;animation:piscar 0.7s infinite}
 .pista-num.amarelo-fixo{background:#FFD700!important;color:#000!important;border:3px solid #FFD700!important;box-shadow:0 0 10px rgba(255,215,0,0.7);z-index:2}
+.pista-num.marcado{outline:4px solid #00E676;outline-offset:-4px;z-index:3;box-shadow:0 0 14px rgba(0,230,118,0.8)}
 .pista-lado{display:flex;flex-direction:column}
 .pista-lado .pista-num{flex:1}
 .pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
@@ -164,16 +161,18 @@ body{touch-action:pan-x pan-y}
     <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
   </div>
 </div>
-<div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao">Os 10 estão AMARELOS na mesa!<br>Espere acertar um deles!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
-<div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">TAVA AMARELO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
+<div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao" id="atencaoSub">Os 5 marcados com verde!<br>O resto ficou AMARELO!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
+<div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">CAIU NO AMARELO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
 <script>
 function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
 function fecharAtencao(){ document.getElementById('overlayAtencao').classList.remove('mostrar'); }
 function fecharAcerto(){ document.getElementById('overlayAcerto').classList.remove('mostrar'); }
 function mostrarAtencao(){
-  document.getElementById('atencaoNums').innerText = hist.join('  •  ');
+  let marc = vizinhosDoUltimo();
+  document.getElementById('atencaoNums').innerText = '10º número: '+hist[hist.length-1]+'\nMarcados: '+marc.join(' • ');
+  document.getElementById('atencaoSub').innerHTML = 'Os 5 marcados com <b style="color:#00E676">VERDE</b>!<br>O resto ficou <b style="color:#FFD700">AMARELO</b>!<br>Espere cair um amarelo!';
   document.getElementById('overlayAtencao').classList.add('mostrar');
-  setTimeout(fecharAtencao, 4000);
+  setTimeout(fecharAtencao, 5000);
 }
 function soltarConfete(){
   let box=document.getElementById('confeteBox'); box.innerHTML='';
@@ -188,7 +187,7 @@ function soltarConfete(){
 }
 function mostrarAcerto(n, listaAntes){
   document.getElementById('acertoNum').innerText=n;
-  document.getElementById('acertoNums').innerText='Os 10 eram: '+listaAntes.join(', ');
+  document.getElementById('acertoNums').innerText='10 números eram: '+listaAntes.join(', ')+' • Marcados: '+vizinhosDe(listaAntes[listaAntes.length-1]).join(', ');
   document.getElementById('overlayAcerto').classList.add('mostrar');
   soltarConfete();
   setTimeout(fecharAcerto, 5000);
@@ -330,16 +329,37 @@ let setorAtivo=null;
 let ultimoForaLista=null;
 function estaPausado(){ return hist.length>=10; }
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// AMARELO SÓ QUANDO AJUNTA OS 10 - E FICA PARADO TODO AMARELO, SEM PISCAR
+// NOVA REGRA: DEPOIS DE 10, MARCA O 10º COM 2 VIZINHOS DE CADA LADO
+// Ex: 27 -> 36,13,27,6,34 (na ordem da roleta: 34,6,27,13,36)
+function vizinhosDe(n){
+  let idx = RODA.indexOf(n);
+  if(idx===-1) return [n];
+  let total = RODA.length;
+  let lista = [];
+  for(let d=-2; d<=2; d++){
+    lista.push(RODA[(idx+d+total)%total]);
+  }
+  // volta na ordem que o usuário falou: 36,13,27,6,34
+  // lista em ordem da roleta é [34,6,27,13,36] - reordena pra mostrar igual exemplo
+  return [lista[4], lista[3], lista[2], lista[1], lista[0]];
+}
+function vizinhosDoUltimo(){
+  if(hist.length<10) return [];
+  return vizinhosDe(hist[hist.length-1]);
+}
+function ehMarcado(n){
+  if(!estaPausado()) return false;
+  return vizinhosDoUltimo().includes(n);
+}
 function deveAmarelo(n){
   if(!estaPausado()) return false;
-  return hist.includes(n);
+  return !ehMarcado(n); // tudo que NÃO foi marcado fica amarelo parado
 }
 function criarPistaNum(n){
   let d=document.createElement('div');
   let colJogada = jogadaColAtual(histClique);
   let prev = previsaoAte5(histClique);
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(deveAmarelo(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'');
+  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(deveAmarelo(n)?' amarelo-fixo':'')+(ehMarcado(n)?' marcado':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'');
   d.onclick=()=>{ pick(n); };
   d.innerHTML=`<span>${n}</span>`;
   return d;
@@ -394,10 +414,11 @@ function render(){
   let colDasLinhas=[3,2,1];
   let zeroClass='cell-mesa zero';
   if(deveAmarelo(0)) zeroClass+=' amarelo-fixo';
+  if(ehMarcado(0)) zeroClass+=' marcado';
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(deveAmarelo(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'')+destaque; d.onclick=()=>pick(n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(deveAmarelo(n)?' amarelo-fixo':'')+(ehMarcado(n)?' marcado':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'')+destaque; d.onclick=()=>pick(n);
     d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
   }); let t=document.createElement('div'); t.className='cell-mesa to1'; if(azulAtivo && azulColunas.includes(colDasLinhas[idxLinha])) t.classList.add('azul-piscando'); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
@@ -411,13 +432,15 @@ function pick(n){
   if(estaPausado()){
     histClique.push(n);
     localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
-    if(hist.includes(n)){
+    // Se cair no AMARELO (não marcado) -> ACERTOU, começa de novo
+    if(deveAmarelo(n)){
       let listaAntes=[...hist];
       hist=[]; ultimoForaLista=null; undoStack=[];
       localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
       render();
       mostrarAcerto(n, listaAntes);
     } else {
+      // Caiu nos 5 marcados (vizinhos) -> continua esperando cair um amarelo
       ultimoForaLista = n;
     }
     render(); return;

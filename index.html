@@ -48,6 +48,9 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.5);z-index:2;animation:piscar 0.7s infinite}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
 .cell-mesa.piscando.azul-piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, 0 0 22px #00E5FF, inset 0 0 12px rgba(255,215,0,0.5);animation:piscar 0.7s infinite}
+/* AMARELO PARADO - SEM PISCAR, TODO AMARELO FIXO */
+.cell-mesa.amarelo-fixo{background:#FFD700!important;color:#000!important;border:3px solid #FFD700!important;box-shadow:0 0 10px rgba(255,215,0,0.7);z-index:2}
+.cell-mesa.amarelo-fixo span{color:#000!important}
 .cell-mesa.previsto{outline:3px solid #00E676;outline-offset:-3px;z-index:1}
 @keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
@@ -63,6 +66,7 @@ body{touch-action:pan-x pan-y}
 .pista-num.piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, inset 0 0 12px rgba(255,215,0,0.6);z-index:2;animation:piscar 0.7s infinite}
 .pista-num.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.6);z-index:2;animation:piscarAzul 0.8s infinite}
 .pista-num.piscando.azul-piscando{border:3px solid #FFD700!important;box-shadow:0 0 14px #FFD700, 0 0 22px #00E5FF;animation:piscar 0.7s infinite}
+.pista-num.amarelo-fixo{background:#FFD700!important;color:#000!important;border:3px solid #FFD700!important;box-shadow:0 0 10px rgba(255,215,0,0.7);z-index:2}
 .pista-lado{display:flex;flex-direction:column}
 .pista-lado .pista-num{flex:1}
 .pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
@@ -160,8 +164,8 @@ body{touch-action:pan-x pan-y}
     <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
   </div>
 </div>
-<div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao">Os 10 estão PISCANDO na mesa!<br>Espere acertar um deles!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
-<div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">TAVA PISCANDO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
+<div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao">Os 10 estão AMARELOS na mesa!<br>Espere acertar um deles!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
+<div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">TAVA AMARELO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
 <script>
 function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
 function fecharAtencao(){ document.getElementById('overlayAtencao').classList.remove('mostrar'); }
@@ -326,16 +330,16 @@ let setorAtivo=null;
 let ultimoForaLista=null;
 function estaPausado(){ return hist.length>=10; }
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// AMARELO SÓ PISCA QUANDO AJUNTA OS 10 NÚMEROS
-function devePiscar(n){
-  if(!estaPausado()) return false; // antes dos 10, não pisca amarelo
-  return hist.includes(n); // com 10, pisca os 10
+// AMARELO SÓ QUANDO AJUNTA OS 10 - E FICA PARADO TODO AMARELO, SEM PISCAR
+function deveAmarelo(n){
+  if(!estaPausado()) return false;
+  return hist.includes(n);
 }
 function criarPistaNum(n){
   let d=document.createElement('div');
   let colJogada = jogadaColAtual(histClique);
   let prev = previsaoAte5(histClique);
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(devePiscar(n)?' piscando':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'');
+  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(deveAmarelo(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'');
   d.onclick=()=>{ pick(n); };
   d.innerHTML=`<span>${n}</span>`;
   return d;
@@ -389,11 +393,11 @@ function render(){
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
   let colDasLinhas=[3,2,1];
   let zeroClass='cell-mesa zero';
-  if(devePiscar(0)) zeroClass+=' piscando';
+  if(deveAmarelo(0)) zeroClass+=' amarelo-fixo';
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(devePiscar(n)?' piscando':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'')+destaque; d.onclick=()=>pick(n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(deveAmarelo(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'')+destaque; d.onclick=()=>pick(n);
     d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
   }); let t=document.createElement('div'); t.className='cell-mesa to1'; if(azulAtivo && azulColunas.includes(colDasLinhas[idxLinha])) t.classList.add('azul-piscando'); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();

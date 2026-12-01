@@ -314,8 +314,9 @@ function previsaoAte5(crono){
 }
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO\n1 vira 0, 2 vira 11, 3 vira 17...':'MODO NORMAL\nClicou 1 anota 1, clicou 2 anota 2...'); render(); }
+// CORRIGIDO: TODO NÚMERO DE 0 A 36 CONTA - 26 A 36 NÃO ERAM CONTADOS ANTES
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
-function estaNaLista(n){ return modoLista ? (MAPA_LISTA[n]!==undefined) : true; }
+function estaNaLista(n){ return true; } // agora tudo conta, 0 a 36
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 const RODA=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const PISTA_TOP=[5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3];
@@ -332,11 +333,7 @@ let setorAtivo=null;
 let ultimoForaLista=null;
 function estaPausado(){ return hist.length>=10; }
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// OS 10 COMEÇAM A CONTAR DA COLUNA DA ESQUERDA QUE VOCÊ MARCOU
-// Janela = os últimos 10 da coluna da esquerda
 function janela10(){
-  // hist já é a lista da coluna da esquerda (traduzida)
-  // pega os últimos 10 - o novo empurra o mais velho
   return hist.slice(-10);
 }
 function vizinhosDe(n){
@@ -410,9 +407,7 @@ function render(){
   let marcas=calcularMarcas(crono);
   let colJogada = jogadaColAtual(crono);
   let prev = previsaoAte5(crono);
-  // Coluna da esquerda = os números que você marcou - os 10 que contam ficam com borda dourada
   let esq = crono.map((n,i)=>({n,marca:marcas[i], idx:i})).reverse().slice(0,10);
-  // marca os 10 que estão contando: os últimos 10 do hist = os 10 primeiros da lista invertida
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map((o,pi)=>`<div class="num ${cor(o.n)} ${pi<10?'contando':''}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
   let cont = document.getElementById('contador10');
   if(hist.length<10){ cont.innerText = 'CONTANDO: '+hist.length+' / 10'; cont.style.color='#FFD700'; }
@@ -445,7 +440,6 @@ function render(){
 function pick(n){
   salvarSnapshot();
   if(estaPausado()){
-    // Já tem 10 na coluna - verifica se o novo número é AMARELO (não marcado) ANTES de empurrar
     let amareloAntes = deveAmarelo(n);
     let marcadosAntes = [...marcadosDos10()];
     let janelaAntes = [...janela10()];
@@ -458,25 +452,14 @@ function pick(n){
       mostrarAcerto(n, janelaAntes, marcadosAntes);
       return;
     } else {
-      // Caiu num marcado - empurra: o novo entra na coluna, o mais velho sai da janela dos 10
-      // hist continua, mas janela10() sempre pega os últimos 10 da coluna
       let real = traduzir(n);
-      // Se estava fora da lista, não conta como número da roleta, só registra no clique
-      if(estaNaLista(n)){
-        hist.push(real);
-        localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
-      }
+      hist.push(real);
+      localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
       ultimoForaLista = n;
       render(); return;
     }
   }
-  if(!estaNaLista(n)){
-    histClique.push(n);
-    ultimoForaLista = n;
-    localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
-    atualizarAzulAposGiro(n, n);
-    render(); return;
-  }
+  // ANTES DOS 10: TODO NÚMERO CONTA - 0 A 36
   let real = traduzir(n);
   ultimoForaLista = null;
   hist.push(real); histClique.push(n);

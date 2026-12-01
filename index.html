@@ -94,22 +94,27 @@ body{touch-action:pan-x pan-y}
 .btnAnim.verde{background:#00E676}
 .confete{position:absolute;top:-20px;width:10px;height:18px;opacity:0.9;animation:cair linear forwards}
 @keyframes cair{to{transform:translateY(110vh) rotate(720deg);opacity:0.9}}
-/* PÁGINA HISTÓRICO */
-#historicoOverlay{display:none;position:fixed;inset:0;background:#0a0f1a;z-index:400;flex-direction:column;padding:12px;gap:10px;overflow:auto}
+/* HISTÓRICO ESTILO STATISTICS DA FOTO */
+#historicoOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:400;align-items:center;justify-content:center;padding:10px}
 #historicoOverlay.aberto{display:flex}
-.hist-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hist-titulo{font-size:20px;font-weight:900;color:#D4AF37}
-.hist-count{font-size:13px;color:#aaa}
-.hist-box{background:#111;border:1px solid #444;border-radius:12px;padding:12px}
-.hist-linha{display:flex;flex-wrap:wrap;gap:6px}
-.hist-bola{width:42px;height:42px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
-.hist-bola.red{background:#b50000}.hist-bola.black{background:#222}.hist-bola.green{background:#00a000}
-.hist-bola.primeiro{border-color:#FFD700;width:48px;height:48px;font-size:18px;box-shadow:0 0 10px rgba(255,215,0,0.6)}
-.hist-lista{width:100%;border-collapse:collapse;font-size:14px}
-.hist-lista td,.hist-lista th{border-bottom:1px solid #222;padding:8px 6px;text-align:center}
-.hist-lista th{color:#D4AF37;font-size:11px}
-.btn-hist-voltar{background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
-.btn-hist-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:12px 16px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+.hist-stat{width:min(96vw,760px);max-height:92vh;background:#1a1d24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+.hist-stat-top{position:relative;padding:14px 10px 0;text-align:center}
+.hist-stat-titulo{color:#fff;font-size:18px;font-weight:700;letter-spacing:0.5px}
+.hist-stat-fechar{position:absolute;right:12px;top:10px;color:#888;font-size:20px;cursor:pointer;font-weight:400}
+.hist-abas{display:flex;margin:12px 10px 0;border-bottom:1px solid #333}
+.hist-aba{flex:1;text-align:center;padding:10px 4px;color:#777;font-size:14px;cursor:pointer;font-weight:500}
+.hist-aba.ativo{color:#fff;font-weight:700;border-bottom:3px solid #C9A86A}
+.hist-grid{padding:16px 14px;overflow:auto;flex:1}
+.hist-numbers-grid{display:grid;grid-template-columns:repeat(11,1fr);gap:7px}
+.hist-quad{height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,0.15)}
+.hist-quad.red{background:#C62828}
+.hist-quad.black{background:#2b2e35}
+.hist-quad.green{background:#2E7D32}
+.hist-quad.primeiro{outline:2px solid #FFD700;outline-offset:-2px}
+.hist-stat-rodape{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #333}
+.btn-hist-voltar{flex:1;background:#D4AF37;color:#000;border:0;padding:12px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+.btn-hist-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:12px 14px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+.hist-vazio{color:#888;text-align:center;padding:30px 10px;font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -148,11 +153,13 @@ body{touch-action:pan-x pan-y}
   </div>
   <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
 </div>
-<div id="historicoOverlay">
-  <div class="hist-top"><div><div class="hist-titulo">📋 HISTÓRICO</div><div class="hist-count" id="histCount">0 números digitados</div></div><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR</button></div>
-  <div class="hist-box"><div style="font-size:12px;color:#00E5FF;font-weight:900;margin-bottom:8px">NA ORDEM QUE VOCÊ DIGITOU (1º EM DOURADO)</div><div class="hist-linha" id="histBolas"></div></div>
-  <div class="hist-box"><div style="font-size:12px;color:#D4AF37;font-weight:900;margin-bottom:8px">DETALHES - DIGITADO → TRADUZIDO</div><table class="hist-lista"><thead><tr><th>#</th><th>DIGITADO</th><th>TRADUZIDO</th><th>COLUNA</th></tr></thead><tbody id="histTabela"></tbody></table></div>
-  <div style="display:flex;gap:8px"><button class="btn-hist-voltar" style="flex:1" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR HISTÓRICO</button></div>
+<div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
+  <div class="hist-stat">
+    <div class="hist-stat-top"><div class="hist-stat-titulo">Statistics</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
+    <div class="hist-abas"><div class="hist-aba">Pie Chart</div><div class="hist-aba">Diagrams</div><div class="hist-aba ativo">Numbers</div></div>
+    <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
+    <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
+  </div>
 </div>
 <div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao">Os 10 estão PISCANDO na mesa!<br>Espere acertar um deles!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
 <div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">TAVA PISCANDO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
@@ -184,18 +191,15 @@ function mostrarAcerto(n, listaAntes){
   setTimeout(fecharAcerto, 5000);
 }
 function abrirHistorico(){
-  let total = histClique.length;
-  document.getElementById('histCount').innerText = total+' números digitados';
-  if(total===0){
-    document.getElementById('histBolas').innerHTML = '<div style="color:#888">Nenhum número ainda. Digite o 1º número na mesa.</div>';
-    document.getElementById('histTabela').innerHTML = '';
+  let lista = histClique; // números que você digitou, na ordem
+  let grid = document.getElementById('histNumbersGrid');
+  let resumo = document.getElementById('histResumo');
+  if(lista.length===0){
+    grid.innerHTML = '<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>';
+    resumo.innerText = '';
   } else {
-    document.getElementById('histBolas').innerHTML = histClique.map((n,i)=>`<div class="hist-bola ${cor(n)} ${i===0?'primeiro':''}" title="#${i+1}">${n}</div>`).join('');
-    document.getElementById('histTabela').innerHTML = histClique.map((n,i)=>{
-      let trad = hist[i]!==undefined ? hist[i] : traduzir(n);
-      let col = colunaDe(trad);
-      return `<tr><td>${i+1}º</td><td><b>${n}</b></td><td>${trad}</td><td>${col===0?'ZERO / 0':col+'ª coluna'}</td></tr>`;
-    }).join('');
+    grid.innerHTML = '<div class="hist-numbers-grid">' + lista.map((n,i)=>`<div class="hist-quad ${cor(n)} ${i===0?'primeiro':''}">${n}</div>`).join('') + '</div>';
+    resumo.innerText = lista.length + ' números digitados • 1º com borda dourada';
   }
   document.getElementById('historicoOverlay').classList.add('aberto');
 }

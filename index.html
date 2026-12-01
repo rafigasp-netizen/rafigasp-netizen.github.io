@@ -36,6 +36,10 @@ body{touch-action:pan-x pan-y}
 .marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;line-height:1;text-shadow:0 0 6px #000}
 .marca.x{color:#FF1744}
 .marca.c{color:#00E676}
+.btn-historico{background:#00E5FF;color:#000;border:0;padding:10px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px;line-height:1.2;box-shadow:0 0 10px rgba(0,229,255,0.4)}
+.btn-historico small{display:block;font-size:9px;font-weight:700;margin-top:2px}
+.status-azul-mini{font-size:9px;font-weight:900;color:#00E5FF;text-align:center;line-height:1.2}
+.status-azul-mini.parado{color:#888}
 .mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden}
 .grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0;overflow:hidden}
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
@@ -90,8 +94,22 @@ body{touch-action:pan-x pan-y}
 .btnAnim.verde{background:#00E676}
 .confete{position:absolute;top:-20px;width:10px;height:18px;opacity:0.9;animation:cair linear forwards}
 @keyframes cair{to{transform:translateY(110vh) rotate(720deg);opacity:0.9}}
-.status-azul{font-size:10px;font-weight:900;color:#00E5FF;text-align:center;line-height:1.2;padding:4px;background:#001a22;border:1px solid #00E5FF;border-radius:6px}
-.status-azul.parado{color:#888;border-color:#444;background:#111}
+/* PÁGINA HISTÓRICO */
+#historicoOverlay{display:none;position:fixed;inset:0;background:#0a0f1a;z-index:400;flex-direction:column;padding:12px;gap:10px;overflow:auto}
+#historicoOverlay.aberto{display:flex}
+.hist-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hist-titulo{font-size:20px;font-weight:900;color:#D4AF37}
+.hist-count{font-size:13px;color:#aaa}
+.hist-box{background:#111;border:1px solid #444;border-radius:12px;padding:12px}
+.hist-linha{display:flex;flex-wrap:wrap;gap:6px}
+.hist-bola{width:42px;height:42px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
+.hist-bola.red{background:#b50000}.hist-bola.black{background:#222}.hist-bola.green{background:#00a000}
+.hist-bola.primeiro{border-color:#FFD700;width:48px;height:48px;font-size:18px;box-shadow:0 0 10px rgba(255,215,0,0.6)}
+.hist-lista{width:100%;border-collapse:collapse;font-size:14px}
+.hist-lista td,.hist-lista th{border-bottom:1px solid #222;padding:8px 6px;text-align:center}
+.hist-lista th{color:#D4AF37;font-size:11px}
+.btn-hist-voltar{background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+.btn-hist-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:12px 16px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 </style>
 </head>
 <body>
@@ -107,7 +125,7 @@ body{touch-action:pan-x pan-y}
     <div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
   </div>
   <div class="meio">
-    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq" style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0"></div><div class="status-azul" id="statusAzul">AZUL: ESPERANDO<br>1º NÚMERO</div></div>
+    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq" style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0"></div><div class="status-azul-mini" id="statusAzul">AZUL: ESPERANDO 1º</div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO<small id="histQtd">0 números</small></button></div>
     <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
   </div>
 </div></div>
@@ -129,6 +147,12 @@ body{touch-action:pan-x pan-y}
     <div class="pista-bottom" id="pistaBottom"></div>
   </div>
   <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
+</div>
+<div id="historicoOverlay">
+  <div class="hist-top"><div><div class="hist-titulo">📋 HISTÓRICO</div><div class="hist-count" id="histCount">0 números digitados</div></div><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR</button></div>
+  <div class="hist-box"><div style="font-size:12px;color:#00E5FF;font-weight:900;margin-bottom:8px">NA ORDEM QUE VOCÊ DIGITOU (1º EM DOURADO)</div><div class="hist-linha" id="histBolas"></div></div>
+  <div class="hist-box"><div style="font-size:12px;color:#D4AF37;font-weight:900;margin-bottom:8px">DETALHES - DIGITADO → TRADUZIDO</div><table class="hist-lista"><thead><tr><th>#</th><th>DIGITADO</th><th>TRADUZIDO</th><th>COLUNA</th></tr></thead><tbody id="histTabela"></tbody></table></div>
+  <div style="display:flex;gap:8px"><button class="btn-hist-voltar" style="flex:1" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR HISTÓRICO</button></div>
 </div>
 <div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao">Os 10 estão PISCANDO na mesa!<br>Espere acertar um deles!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
 <div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">TAVA PISCANDO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
@@ -159,6 +183,23 @@ function mostrarAcerto(n, listaAntes){
   soltarConfete();
   setTimeout(fecharAcerto, 5000);
 }
+function abrirHistorico(){
+  let total = histClique.length;
+  document.getElementById('histCount').innerText = total+' números digitados';
+  if(total===0){
+    document.getElementById('histBolas').innerHTML = '<div style="color:#888">Nenhum número ainda. Digite o 1º número na mesa.</div>';
+    document.getElementById('histTabela').innerHTML = '';
+  } else {
+    document.getElementById('histBolas').innerHTML = histClique.map((n,i)=>`<div class="hist-bola ${cor(n)} ${i===0?'primeiro':''}" title="#${i+1}">${n}</div>`).join('');
+    document.getElementById('histTabela').innerHTML = histClique.map((n,i)=>{
+      let trad = hist[i]!==undefined ? hist[i] : traduzir(n);
+      let col = colunaDe(trad);
+      return `<tr><td>${i+1}º</td><td><b>${n}</b></td><td>${trad}</td><td>${col===0?'ZERO / 0':col+'ª coluna'}</td></tr>`;
+    }).join('');
+  }
+  document.getElementById('historicoOverlay').classList.add('aberto');
+}
+function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
 let zoomLevel=1;
 function aplicaZoom(){ let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); let i=document.getElementById('zoomInfo'); i.textContent='Zoom '+Math.round(zoomLevel*100)+'%'; i.style.display='block'; setTimeout(()=>i.style.display='none',1000); }
 function zoomMais(e){e&&e.stopPropagation();zoomLevel=Math.min(2.5,zoomLevel+0.15);aplicaZoom();}
@@ -200,24 +241,20 @@ function jogadaColAtual(crono){
   }
   return jogadaCol;
 }
-// ===== LÓGICA DO AZUL - DUAS COLUNAS - DE 3 EM 3 GIROS =====
-// 1º número -> azul LIGA piscando nas DUAS outras colunas
-// Acertou em qualquer uma das 2 colunas azuis -> azul DESLIGA, espera 2 giros, LIGA de novo nas 2
-// Errou (caiu na mesma coluna do 1º) -> azul CONTINUA piscando nas 2
 let azulAtivo = localStorage.getItem('azulAtivo')==='1' ? true : false;
 let azulEspera = parseInt(localStorage.getItem('azulEspera')||'0');
-let azulColunas = JSON.parse(localStorage.getItem('azulColunas')||'[]'); // ex: [2,3] = as duas colunas que piscam
+let azulColunas = JSON.parse(localStorage.getItem('azulColunas')||'[]');
 function salvarAzul(){ localStorage.setItem('azulAtivo', azulAtivo?'1':'0'); localStorage.setItem('azulEspera', azulEspera); localStorage.setItem('azulColunas', JSON.stringify(azulColunas)); }
 function colunasAzuisDe(colBase){
   if(colBase===0) colBase = 1;
-  return [1,2,3].filter(c=>c!==colBase); // as DUAS outras colunas
+  return [1,2,3].filter(c=>c!==colBase);
 }
 function ehColunaParaJogar(n, jogadaCol){
   if(!azulAtivo) return false;
   if(azulColunas.length===0) return false;
   let c = colunaDe(n);
   if(c===0) return false;
-  return azulColunas.includes(c); // está em UMA DAS DUAS colunas azuis
+  return azulColunas.includes(c);
 }
 function atualizarAzulAposGiro(numeroClicado, numeroTraduzido){
   if(histClique.length===0) return;
@@ -225,19 +262,16 @@ function atualizarAzulAposGiro(numeroClicado, numeroTraduzido){
     azulAtivo = true;
     azulEspera = 0;
     let colPrimeiro = colunaDe(numeroTraduzido);
-    azulColunas = colunasAzuisDe(colPrimeiro); // DUAS colunas
+    azulColunas = colunasAzuisDe(colPrimeiro);
     salvarAzul();
     return;
   }
   if(azulAtivo){
     let colClicada = colunaDe(numeroClicado);
-    // ACERTOU / ACEITOU em qualquer uma das 2 colunas azuis -> para
     if(colClicada!==0 && azulColunas.includes(colClicada)){
       azulAtivo = false;
       azulEspera = 0;
       salvarAzul();
-    } else {
-      // ERROU -> continua piscando nas 2
     }
   } else {
     azulEspera++;
@@ -245,7 +279,7 @@ function atualizarAzulAposGiro(numeroClicado, numeroTraduzido){
       azulAtivo = true;
       azulEspera = 0;
       let colUltimo = colunaDe(numeroTraduzido);
-      azulColunas = colunasAzuisDe(colUltimo); // DUAS colunas de novo
+      azulColunas = colunasAzuisDe(colUltimo);
       salvarAzul();
     } else {
       salvarAzul();
@@ -344,9 +378,10 @@ function render(){
   let esq = crono.map((n,i)=>({n,marca:marcas[i]})).reverse().slice(0,10);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map(o=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
   let st = document.getElementById('statusAzul');
-  if(histClique.length===0){ st.innerHTML='AZUL: ESPERANDO<br>1º NÚMERO'; st.className='status-azul parado'; }
-  else if(azulAtivo){ st.innerHTML='AZUL: PISCANDO 🔵<br>COLUNAS '+azulColunas.join(' E ')+' - 3 EM 3'; st.className='status-azul'; }
-  else { st.innerHTML='AZUL: PARADO ⏸️<br>ESPERANDO '+(2-azulEspera)+' GIRO(S)'; st.className='status-azul parado'; }
+  if(histClique.length===0){ st.innerHTML='AZUL: ESPERANDO 1º'; st.className='status-azul-mini parado'; }
+  else if(azulAtivo){ st.innerHTML='AZUL: PISCANDO 🔵 COL '+azulColunas.join(' E '); st.className='status-azul-mini'; }
+  else { st.innerHTML='AZUL: PARADO ⏸️ FALTA '+(2-azulEspera)+' GIRO(S)'; st.className='status-azul-mini parado'; }
+  document.getElementById('histQtd').innerText = histClique.length+' números';
   let pausado = estaPausado();
   document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';

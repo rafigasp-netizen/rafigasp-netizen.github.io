@@ -94,7 +94,6 @@ body{touch-action:pan-x pan-y}
 .btnAnim.verde{background:#00E676}
 .confete{position:absolute;top:-20px;width:10px;height:18px;opacity:0.9;animation:cair linear forwards}
 @keyframes cair{to{transform:translateY(110vh) rotate(720deg);opacity:0.9}}
-/* HISTÓRICO ESTILO STATISTICS DA FOTO */
 #historicoOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:400;align-items:center;justify-content:center;padding:10px}
 #historicoOverlay.aberto{display:flex}
 .hist-stat{width:min(96vw,760px);max-height:92vh;background:#1a1d24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,0.6)}
@@ -191,7 +190,9 @@ function mostrarAcerto(n, listaAntes){
   setTimeout(fecharAcerto, 5000);
 }
 function abrirHistorico(){
-  let lista = histClique; // números que você digitou, na ordem
+  // AO CONTRÁRIO: o número mais novo fica na frente e empurra o anterior pra trás
+  // Ex: saiu 17, depois sai outro -> o novo fica no 1º lugar e o 17 vai pro 2º
+  let lista = [...histClique].reverse();
   let grid = document.getElementById('histNumbersGrid');
   let resumo = document.getElementById('histResumo');
   if(lista.length===0){
@@ -199,7 +200,7 @@ function abrirHistorico(){
     resumo.innerText = '';
   } else {
     grid.innerHTML = '<div class="hist-numbers-grid">' + lista.map((n,i)=>`<div class="hist-quad ${cor(n)} ${i===0?'primeiro':''}">${n}</div>`).join('') + '</div>';
-    resumo.innerText = lista.length + ' números digitados • 1º com borda dourada';
+    resumo.innerText = lista.length + ' números • Mais novo na frente com borda dourada • O novo empurra o anterior';
   }
   document.getElementById('historicoOverlay').classList.add('aberto');
 }

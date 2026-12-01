@@ -190,8 +190,6 @@ function mostrarAcerto(n, listaAntes){
   setTimeout(fecharAcerto, 5000);
 }
 function abrirHistorico(){
-  // AO CONTRÁRIO: o número mais novo fica na frente e empurra o anterior pra trás
-  // Ex: saiu 17, depois sai outro -> o novo fica no 1º lugar e o 17 vai pro 2º
   let lista = [...histClique].reverse();
   let grid = document.getElementById('histNumbersGrid');
   let resumo = document.getElementById('histResumo');
@@ -328,12 +326,10 @@ let setorAtivo=null;
 let ultimoForaLista=null;
 function estaPausado(){ return hist.length>=10; }
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
+// AMARELO SÓ PISCA QUANDO AJUNTA OS 10 NÚMEROS
 function devePiscar(n){
-  if(estaPausado()) return hist.includes(n);
-  let ultimo = ultimoForaLista!==null ? ultimoForaLista : (hist.length>0 ? hist[hist.length-1] : null);
-  if(ultimoForaLista!==null) return ultimo===n;
-  if(hist.length>0 && hist.length<10) return ultimo===n;
-  return false;
+  if(!estaPausado()) return false; // antes dos 10, não pisca amarelo
+  return hist.includes(n); // com 10, pisca os 10
 }
 function criarPistaNum(n){
   let d=document.createElement('div');

@@ -90,6 +90,8 @@ body{touch-action:pan-x pan-y}
 .btnAnim.verde{background:#00E676}
 .confete{position:absolute;top:-20px;width:10px;height:18px;opacity:0.9;animation:cair linear forwards}
 @keyframes cair{to{transform:translateY(110vh) rotate(720deg);opacity:0.9}}
+.status-azul{font-size:10px;font-weight:900;color:#00E5FF;text-align:center;line-height:1.2;padding:4px;background:#001a22;border:1px solid #00E5FF;border-radius:6px}
+.status-azul.parado{color:#888;border-color:#444;background:#111}
 </style>
 </head>
 <body>
@@ -105,7 +107,7 @@ body{touch-action:pan-x pan-y}
     <div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
   </div>
   <div class="meio">
-    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq" style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0"></div></div>
+    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq" style="flex:1;display:flex;flex-direction:column;gap:4px;min-height:0"></div><div class="status-azul" id="statusAzul">AZUL: ESPERANDO<br>1º NÚMERO</div></div>
     <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
   </div>
 </div></div>
@@ -198,11 +200,65 @@ function jogadaColAtual(crono){
   }
   return jogadaCol;
 }
+// ===== LÓGICA DO AZUL - DE 3 EM 3 GIROS =====
+// 1º número -> azul LIGA piscando
+// Acertou a coluna azul -> azul DESLIGA, espera 2 giros, LIGA de novo
+// Errou -> azul CONTINUA piscando
+let azulAtivo = localStorage.getItem('azulAtivo')==='1' ? true : false;
+let azulEspera = parseInt(localStorage.getItem('azulEspera')||'0'); // quantos giros já esperou depois de acertar
+let azulColuna = parseInt(localStorage.getItem('azulColuna')||'0'); // qual coluna está piscando em azul
+function salvarAzul(){ localStorage.setItem('azulAtivo', azulAtivo?'1':'0'); localStorage.setItem('azulEspera', azulEspera); localStorage.setItem('azulColuna', azulColuna); }
 function ehColunaParaJogar(n, jogadaCol){
+  if(!azulAtivo) return false;
+  if(azulColuna===0) return false;
   let c = colunaDe(n);
   if(c===0) return false;
-  if(jogadaCol===0) return false;
-  return c!==jogadaCol;
+  return c===azulColuna;
+}
+function atualizarAzulAposGiro(numeroClicado, numeroTraduzido){
+  // Se ainda não tem 1º número, não faz nada
+  if(histClique.length===0) return;
+  // 1º número digitado agora -> liga o azul
+  if(histClique.length===1){
+    azulAtivo = true;
+    azulEspera = 0;
+    // coluna azul = coluna DIFERENTE da coluna do 1º número (a coluna pra jogar)
+    let colPrimeiro = colunaDe(numeroTraduzido);
+    // se primeiro for 0, usa coluna 1 como base
+    if(colPrimeiro===0) colPrimeiro = 1;
+    // escolhe a próxima coluna diferente (ex: se foi col 1, azul vai pra col 2)
+    azulColuna = colPrimeiro===1 ? 2 : (colPrimeiro===2 ? 3 : 1);
+    salvarAzul();
+    return;
+  }
+  // Já tem azul rodando
+  if(azulAtivo){
+    let colClicada = colunaDe(numeroClicado);
+    // ACERTOU / ACEITOU -> para de piscar e começa a esperar 2 giros
+    if(colClicada!==0 && colClicada===azulColuna){
+      azulAtivo = false;
+      azulEspera = 0;
+      salvarAzul();
+    } else {
+      // ERROU -> continua piscando, não zera nada
+      // fica azulAtivo = true
+    }
+  } else {
+    // Azul está parado esperando os 2 giros
+    azulEspera++;
+    if(azulEspera>=2){
+      // Passou 2 giros -> volta a piscar
+      azulAtivo = true;
+      azulEspera = 0;
+      // recalcula coluna azul a partir do último número
+      let colUltimo = colunaDe(numeroTraduzido);
+      if(colUltimo===0) colUltimo = 1;
+      azulColuna = colUltimo===1 ? 2 : (colUltimo===2 ? 3 : 1);
+      salvarAzul();
+    } else {
+      salvarAzul();
+    }
+  }
 }
 function previsaoAte5(crono){
   if(crono.length<2) return {nums:[], total:0};
@@ -284,7 +340,7 @@ let histClique = JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'
 if(histClique.length===0 && hist.length>0){ histClique=[...hist]; }
 let undoStack = [];
 function salvarSnapshot(){
-  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], ultimoForaLista:ultimoForaLista}));
+  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], ultimoForaLista:ultimoForaLista, azulAtivo:azulAtivo, azulEspera:azulEspera, azulColuna:azulColuna}));
   if(undoStack.length>100) undoStack.shift();
 }
 function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
@@ -295,6 +351,11 @@ function render(){
   let prev = previsaoAte5(crono);
   let esq = crono.map((n,i)=>({n,marca:marcas[i]})).reverse().slice(0,10);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map(o=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
+  // STATUS DO AZUL embaixo da coluna
+  let st = document.getElementById('statusAzul');
+  if(histClique.length===0){ st.innerHTML='AZUL: ESPERANDO<br>1º NÚMERO'; st.className='status-azul parado'; }
+  else if(azulAtivo){ st.innerHTML='AZUL: PISCANDO 🔵<br>COLUNA '+azulColuna+' - DE 3 EM 3'; st.className='status-azul'; }
+  else { st.innerHTML='AZUL: PARADO ⏸️<br>ESPERANDO '+(2-azulEspera)+' GIRO(S)'; st.className='status-azul parado'; }
   let pausado = estaPausado();
   document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
@@ -307,11 +368,9 @@ function render(){
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
     let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(devePiscar(n)?' piscando':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'')+destaque; d.onclick=()=>pick(n);
     d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
-  }); let t=document.createElement('div'); t.className='cell-mesa to1'+(colJogada!==0 && colDasLinhas[idxLinha]!==colJogada ? ' azul-piscando':''); t.innerText='2 to 1'; grid.appendChild(t); });
+  }); let t=document.createElement('div'); t.className='cell-mesa to1'+(ehColunaParaJogar(0, colJogada) ? ' azul-piscando':''); if(azulAtivo && azulColuna===colDasLinhas[idxLinha]) t.classList.add('azul-piscando'); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
   if(histClique.length===0){ document.getElementById('primeiroFixo').innerHTML=''; document.getElementById('prevBolas').innerHTML=''; return; }
-  // CORRIGIDO: PRIMEIRO GRANDE = CLICADO / 10 DO LADO = TRADUZIDOS COMO ANTES
-  // Ex: clicou 6 -> [ 6 GRANDE ] 12, 21, 6, 9, 1, 0, 5, 29, 5, 5 ...
   let primeiro = histClique[0];
   document.getElementById('primeiroFixo').innerHTML = `<div class="primeiro-fixo ${cor(primeiro)}">${primeiro}</div>`;
   document.getElementById('prevBolas').innerHTML = hist.slice(0,10).map(n=>bolaPequena(n)).join('');
@@ -336,12 +395,16 @@ function pick(n){
     histClique.push(n);
     ultimoForaLista = n;
     localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+    // Azul também conta esse giro
+    atualizarAzulAposGiro(n, n);
     render(); return;
   }
   let real = traduzir(n);
   ultimoForaLista = null;
   hist.push(real); histClique.push(n);
   localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);
+  // ATUALIZA O AZUL DE 3 EM 3
+  atualizarAzulAposGiro(n, real);
   if(hist.length===10){
     render();
     mostrarAtencao();
@@ -354,11 +417,12 @@ function removerUltimo(){
   else{
     let s = JSON.parse(undoStack.pop());
     hist = [...s.hist]; histClique = [...s.histClique]; ultimoForaLista = s.ultimoForaLista;
+    azulAtivo = s.azulAtivo; azulEspera = s.azulEspera; azulColuna = s.azulColuna; salvarAzul();
   }
   localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
   render();
 }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; setorAtivo=null; undoStack=[]; ultimoForaLista=null; localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; setorAtivo=null; undoStack=[]; ultimoForaLista=null; azulAtivo=false; azulEspera=0; azulColuna=0; salvarAzul(); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); localStorage.removeItem('previsaoTravada'); localStorage.removeItem('confTravada'); render(); }
 render(); montarPista();
 </script>
 </body>

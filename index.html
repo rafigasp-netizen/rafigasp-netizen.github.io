@@ -36,7 +36,6 @@ body{touch-action:pan-x pan-y}
 .col-esq .num.contando{outline:2px solid #FFD700;outline-offset:-2px}
 .marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;line-height:1;text-shadow:0 0 6px #000}
 .marca.x{color:#FF1744}
-.marca.c{color:#00E676}
 .btn-historico{background:#00E5FF;color:#000;border:0;padding:10px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px;line-height:1.2;box-shadow:0 0 10px rgba(0,229,255,0.4)}
 .btn-historico small{display:block;font-size:9px;font-weight:700;margin-top:2px}
 .status-azul-mini{font-size:9px;font-weight:900;color:#00E5FF;text-align:center;line-height:1.2}
@@ -48,10 +47,9 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
-/* SÓ AMARELO - SEM VERDE */
+/* SÓ AMARELO - SEM NENHUMA MARCAÇÃO VERDE */
 .cell-mesa.amarelo-fixo{background:#FFD700!important;color:#000!important;border:3px solid #FFD700!important;box-shadow:0 0 10px rgba(255,215,0,0.7);z-index:2}
 .cell-mesa.amarelo-fixo span{color:#000!important}
-.cell-mesa.previsto{outline:3px solid #00E676;outline-offset:-3px;z-index:1}
 @keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
@@ -223,6 +221,7 @@ const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
 const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
 function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1.includes(n)) return 1; if(COL3.includes(n)) return 3; return 0; }
 function traduzidoDe(n){ return (modoLista && MAPA_LISTA[n]!==undefined) ? MAPA_LISTA[n] : n; }
+// SEM MARCA VERDE: só ✕ vermelho, sem ✓ verde
 function calcularMarcas(crono){
   let marcas=new Array(crono.length).fill('');
   if(crono.length===0) return marcas;
@@ -232,7 +231,7 @@ function calcularMarcas(crono){
     if(cClicado===jogadaCol){
       marcas[i]='<span class="marca x">✕</span>';
     } else {
-      marcas[i]='<span class="marca c">✓</span>';
+      marcas[i]='';
       jogadaCol = colunaDe(traduzidoDe(crono[i]));
     }
   }
@@ -294,23 +293,6 @@ function atualizarAzulAposGiro(numeroClicado, numeroTraduzido){
     }
   }
 }
-function previsaoAte5(crono){
-  if(crono.length<2) return {nums:[], total:0};
-  let ultimo = crono[crono.length-1];
-  let cont={};
-  let total=0;
-  for(let i=0;i<crono.length-1;i++){
-    if(crono[i]===ultimo){
-      total++;
-      for(let j=1;j<=5 && i+j<crono.length;j++){
-        let prox=crono[i+j];
-        cont[prox]=(cont[prox]||0)+1;
-      }
-    }
-  }
-  let ordenado=Object.entries(cont).sort((a,b)=>b[1]-a[1]).slice(0,3);
-  return {nums:ordenado.map(e=>parseInt(e[0])), cont:ordenado, total:total, ultimo:ultimo};
-}
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO\n1 vira 0, 2 vira 11, 3 vira 17...':'MODO NORMAL\nClicou 1 anota 1, clicou 2 anota 2...'); render(); }
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
@@ -363,8 +345,7 @@ function deveAmarelo(n){
 function criarPistaNum(n){
   let d=document.createElement('div');
   let colJogada = jogadaColAtual(histClique);
-  let prev = previsaoAte5(histClique);
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(deveAmarelo(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'');
+  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(deveAmarelo(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'');
   d.onclick=()=>{ pick(n); };
   d.innerHTML=`<span>${n}</span>`;
   return d;
@@ -404,7 +385,6 @@ function render(){
   let crono=[...histClique];
   let marcas=calcularMarcas(crono);
   let colJogada = jogadaColAtual(crono);
-  let prev = previsaoAte5(crono);
   let esq = crono.map((n,i)=>({n,marca:marcas[i], idx:i})).reverse().slice(0,10);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map((o,pi)=>`<div class="num ${cor(o.n)} ${pi<10?'contando':''}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
   let cont = document.getElementById('contador10');
@@ -425,7 +405,7 @@ function render(){
   let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{
     let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(deveAmarelo(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+(prev.nums.includes(n)?' previsto':'')+destaque; d.onclick=()=>pick(n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(deveAmarelo(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n, colJogada) ? ' azul-piscando':'')+destaque; d.onclick=()=>pick(n);
     d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
   }); let t=document.createElement('div'); t.className='cell-mesa to1'; if(azulAtivo && azulColunas.includes(colDasLinhas[idxLinha])) t.classList.add('azul-piscando'); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();

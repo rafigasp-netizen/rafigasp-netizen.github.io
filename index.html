@@ -23,8 +23,21 @@ body{touch-action:pan-x pan-y}
 .logo small{font-size:9px;color:#888;font-weight:400;display:block}
 .zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
-.quadrado-azul{flex:1;display:flex;gap:6px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 6px 6px 10px;align-items:center;justify-content:flex-start;overflow:hidden;box-shadow:0 0 12px rgba(0,229,255,0.3);cursor:pointer;flex-wrap:nowrap}
-.quadrado-azul.pausado{border-color:#FFD700!important;box-shadow:0 0 14px rgba(255,215,0,0.6)}
+/* QUADRADO DE CIMA AGORA É A COLUNA PRA JOGAR - NÃO É MAIS HISTÓRICO */
+.quadrado-azul{flex:1;display:flex;gap:8px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 10px;align-items:center;justify-content:flex-start;overflow:hidden;box-shadow:0 0 12px rgba(0,229,255,0.3);cursor:pointer;flex-wrap:nowrap}
+.quadrado-azul.pausado{border-color:#00E5FF!important;box-shadow:0 0 14px rgba(0,229,255,0.6)}
+.jogar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:110px;border-right:2px solid #00E5FF;padding-right:10px}
+.jogar-label{font-size:10px;font-weight:900;color:#00E5FF;letter-spacing:1px}
+.jogar-col{font-size:22px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
+.jogar-col b{color:#00E5FF;font-size:26px}
+.jogar-sem{font-size:14px;font-weight:900;color:#888;line-height:1.2;text-align:center}
+.top-ultimos{display:flex;gap:5px;align-items:center;overflow:hidden;flex:1}
+.top-num{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0;position:relative}
+.top-num.red{background:#b50000}.top-num.black{background:#222}.top-num.green{background:#00a000}
+.top-num.ultimo{width:46px;height:46px;min-width:46px;font-size:20px;border-width:3px;border-color:#00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.7)}
+.top-marca{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;border:2px solid #000}
+.top-marca.certo{background:#00E5FF;color:#000}
+.top-marca.erro{background:#FF1744}
 .bola-top{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
 .bola-top.red{background:#b50000}.bola-top.black{background:#222}.bola-top.green{background:#00a000}
 .bola-top.pequena{width:32px;height:32px;min-width:32px;font-size:14px;border-width:1.5px}
@@ -33,7 +46,6 @@ body{touch-action:pan-x pan-y}
 .btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
 .btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0;overflow:hidden}
-/* COLUNA ESQUERDA TRAVADA - HISTÓRICO FIXO NÃO SOME MAIS */
 .col-esq{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden;height:100%}
 #colEsq{flex:1;display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto;overflow-x:hidden}
 #colEsq::-webkit-scrollbar{width:3px}
@@ -41,24 +53,20 @@ body{touch-action:pan-x pan-y}
 .btn-remover{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:7px 4px;border-radius:8px;font-size:10px;text-align:center;font-weight:900;cursor:pointer;line-height:1.2;flex-shrink:0}
 .col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative}
 .col-esq .num.red{background:#6b0000}.col-esq .num.black{background:#222}.col-esq .num.green{background:#00a000}
-.col-esq .num.contando{outline:2px solid #FFD700;outline-offset:-2px}
 .marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;line-height:1;text-shadow:0 0 6px #000}
 .marca.x{color:#FF1744}
 .marca.c{color:#00E5FF}
-/* BOTÃO HISTÓRICO FIXO */
 .btn-historico{background:#00E5FF;color:#000;border:0;padding:10px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px;line-height:1.2;box-shadow:0 0 10px rgba(0,229,255,0.4);flex-shrink:0;position:sticky;bottom:0;z-index:10;width:100%}
 .btn-historico small{display:block;font-size:9px;font-weight:700;margin-top:2px}
 .status-azul-mini{font-size:9px;font-weight:900;color:#00E5FF;text-align:center;line-height:1.2;flex-shrink:0}
 .status-azul-mini.parado{color:#888}
-.contador-10{font-size:10px;font-weight:900;color:#FFD700;text-align:center;line-height:1.2;background:#1a1a1a;border:1px solid #FFD700;border-radius:6px;padding:4px 2px;flex-shrink:0}
+.contador-10{font-size:10px;font-weight:900;color:#00E5FF;text-align:center;line-height:1.2;background:#1a1a1a;border:1px solid #00E5FF;border-radius:6px;padding:4px 2px;flex-shrink:0}
 .mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden}
 .grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0;overflow:hidden}
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
-.cell-mesa.amarelo-fixo{background:#FFD700!important;color:#000!important;border:3px solid #FFD700!important;box-shadow:0 0 10px rgba(255,215,0,0.7);z-index:2}
-.cell-mesa.amarelo-fixo span{color:#000!important}
 @keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
@@ -71,7 +79,6 @@ body{touch-action:pan-x pan-y}
 .pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
 .pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
 .pista-num.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.6);z-index:2;animation:piscarAzul 0.8s infinite}
-.pista-num.amarelo-fixo{background:#FFD700!important;color:#000!important;border:3px solid #FFD700!important;box-shadow:0 0 10px rgba(255,215,0,0.7);z-index:2}
 .pista-lado{display:flex;flex-direction:column}
 .pista-lado .pista-num{flex:1}
 .pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
@@ -85,30 +92,20 @@ body{touch-action:pan-x pan-y}
 @media (orientation: portrait){ #virar{display:flex} }
 .overlayAnim{display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;overflow:hidden}
 .overlayAnim.mostrar{display:flex}
-.overlayAnim.atencao{background:rgba(0,0,0,0.85)}
-.overlayAnim.acerto{background:rgba(0,40,0,0.88)}
 .overlayAnim.acertoAzul{background:rgba(0,20,60,0.92)}
 .overlayAnim.erroAzul{background:rgba(60,0,0,0.92)}
 .cardAnim{background:#111;border:4px solid #FFD700;border-radius:24px;padding:26px 22px;text-align:center;max-width:92vw;box-shadow:0 0 40px rgba(255,215,0,0.6);animation:pop 0.4s ease}
-.cardAnim.verde{border-color:#00E676;box-shadow:0 0 50px rgba(0,230,118,0.7)}
 .cardAnim.azul{border-color:#00E5FF;box-shadow:0 0 50px rgba(0,229,255,0.8)}
 .cardAnim.vermelho{border-color:#FF1744;box-shadow:0 0 50px rgba(255,23,68,0.8)}
 @keyframes pop{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
-.tituloAtencao{font-size:52px;font-weight:900;color:#FFD700;letter-spacing:2px;animation:atencaoPisca 0.7s infinite, tremer 0.4s infinite}
 @keyframes atencaoPisca{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.08)}}
-@keyframes tremer{0%,100%{translate:0 0}25%{translate:-3px 0}75%{translate:3px 0}}
-.tituloAcerto{font-size:52px;font-weight:900;color:#00E676;animation:pula 0.6s infinite}
 .tituloAcertoAzul{font-size:52px;font-weight:900;color:#00E5FF;animation:pula 0.6s infinite}
 .tituloErroAzul{font-size:52px;font-weight:900;color:#FF1744;animation:pula 0.6s infinite}
 @keyframes pula{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.12) rotate(2deg)}}
-.numsAtencao{font-size:22px;font-weight:900;color:#fff;margin:14px 0;line-height:1.4}
-.subAtencao{color:#FFD700;font-size:16px;font-weight:700}
-.numAcerto{width:110px;height:110px;border-radius:50%;background:#00a000;border:5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;margin:14px auto;box-shadow:0 0 30px #00E676;animation:girar 1s infinite}
 .numAcertoAzul{width:110px;height:110px;border-radius:50%;background:#0066CC;border:5px solid #00E5FF;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;margin:14px auto;box-shadow:0 0 30px #00E5FF;animation:girar 1s infinite}
 .numErroAzul{width:110px;height:110px;border-radius:50%;background:#b50000;border:5px solid #FF1744;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;margin:14px auto;box-shadow:0 0 30px #FF1744;animation:girar 1s infinite}
 @keyframes girar{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.1)}}
 .btnAnim{background:#FFD700;color:#000;border:0;padding:14px 36px;border-radius:14px;font-size:20px;font-weight:900;cursor:pointer;margin-top:16px;animation:atencaoPisca 1s infinite}
-.btnAnim.verde{background:#00E676}
 .btnAnim.azul{background:#00E5FF;color:#000}
 .btnAnim.vermelho{background:#FF1744;color:#fff}
 .confete{position:absolute;top:-20px;width:10px;height:18px;opacity:0.9;animation:cair linear forwards}
@@ -145,14 +142,15 @@ body{touch-action:pan-x pan-y}
   <div class="topo">
     <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
     <div class="logo">‹ RAFIGASP<small>COACH DA ROLETA</small></div>
-    <div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="primeiroFixo"></div><div id="prevBolas" style="display:flex;gap:3px;flex-wrap:nowrap;justify-content:center;align-items:center"></div></div>
+    <!-- AQUI ONDE VOCÊ CIRCULOU: AGORA MOSTRA A COLUNA PRA JOGAR + ÚLTIMO COM CERTO/ERRO -->
+    <div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="topUltimos" class="top-ultimos"></div></div>
     <button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU</button>
     <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
     <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
     <div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
   </div>
   <div class="meio">
-    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><div class="contador-10" id="contador10">CONTANDO: 0 / 10</div><div class="status-azul-mini" id="statusAzul">AZUL: ESPERANDO 1º</div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO<small id="histQtd">0 números</small></button></div>
+    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><div class="contador-10" id="contador10">AZUL: ESPERANDO 1º</div><div class="status-azul-mini" id="statusAzul">JOGAR: --</div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO<small id="histQtd">0 números</small></button></div>
     <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
   </div>
 </div></div>
@@ -183,34 +181,12 @@ body{touch-action:pan-x pan-y}
     <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
   </div>
 </div>
-<div class="overlayAnim atencao" id="overlayAtencao" onclick="fecharAtencao()"><div class="cardAnim"><div class="tituloAtencao">⚠️ ATENÇÃO ⚠️</div><div style="color:#fff;font-size:20px;font-weight:900;margin-top:10px">CHEGOU EM 10 NA COLUNA!</div><div class="numsAtencao" id="atencaoNums"></div><div class="subAtencao" id="atencaoSub">O resto ficou AMARELO!</div><button class="btnAnim" onclick="fecharAtencao()">OK 👍</button></div></div>
-<div class="overlayAnim acerto" id="overlayAcerto" onclick="fecharAcerto()"><div id="confeteBox"></div><div class="cardAnim verde"><div class="tituloAcerto">🎉 ACERTOU! 🎉</div><div class="numAcerto" id="acertoNum"></div><div style="color:#fff;font-size:18px;font-weight:900">CAIU NO AMARELO!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoNums"></div><button class="btnAnim verde" onclick="fecharAcerto()">COMEÇAR DE NOVO 🔄</button></div></div>
 <div class="overlayAnim acertoAzul" id="overlayAcertoAzul" onclick="fecharAcertoAzul()"><div id="confeteBoxAzul"></div><div class="cardAnim azul"><div class="tituloAcertoAzul">🔵 CERTO! 🔵</div><div class="numAcertoAzul" id="acertoAzulNum"></div><div style="color:#fff;font-size:18px;font-weight:900">ACERTOU NO AZUL!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="acertoAzulNums"></div><button class="btnAnim azul" onclick="fecharAcertoAzul()">CONTINUAR 👍</button></div></div>
 <div class="overlayAnim erroAzul" id="overlayErroAzul" onclick="fecharErroAzul()"><div class="cardAnim vermelho"><div class="tituloErroAzul">❌ ERRO! ❌</div><div class="numErroAzul" id="erroAzulNum"></div><div style="color:#fff;font-size:18px;font-weight:900">ERROU NO AZUL!</div><div style="color:#aaa;font-size:14px;margin-top:6px" id="erroAzulNums"></div><button class="btnAnim vermelho" onclick="fecharErroAzul()">CONTINUAR 👍</button></div></div>
 <script>
 function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
-function fecharAtencao(){ document.getElementById('overlayAtencao').classList.remove('mostrar'); }
-function fecharAcerto(){ document.getElementById('overlayAcerto').classList.remove('mostrar'); }
 function fecharAcertoAzul(){ document.getElementById('overlayAcertoAzul').classList.remove('mostrar'); }
 function fecharErroAzul(){ document.getElementById('overlayErroAzul').classList.remove('mostrar'); }
-function mostrarAtencao(){
-  let janela = janela10();
-  document.getElementById('atencaoNums').innerText = '10 da coluna: '+janela.join(' • ')+'\n\nSó o AMARELO aparece na mesa';
-  document.getElementById('atencaoSub').innerHTML = 'O resto ficou <b style="color:#FFD700">AMARELO</b>!<br>Espere cair um amarelo!';
-  document.getElementById('overlayAtencao').classList.add('mostrar');
-  setTimeout(fecharAtencao, 6000);
-}
-function soltarConfete(){
-  let box=document.getElementById('confeteBox'); box.innerHTML='';
-  let cores=['#FFD700','#00E676','#FF1744','#00E5FF','#FF9100','#FFFFFF'];
-  for(let i=0;i<60;i++){
-    let c=document.createElement('div'); c.className='confete';
-    c.style.left=Math.random()*100+'%'; c.style.background=cores[i%cores.length];
-    c.style.animationDuration=(1.5+Math.random()*2)+'s'; c.style.animationDelay=(Math.random()*0.5)+'s';
-    c.style.transform='rotate('+Math.random()*360+'deg)';
-    box.appendChild(c);
-  }
-}
 function soltarConfeteAzul(){
   let box=document.getElementById('confeteBoxAzul'); box.innerHTML='';
   let cores=['#00E5FF','#FFFFFF','#FFD700','#00BFFF'];
@@ -221,13 +197,6 @@ function soltarConfeteAzul(){
     c.style.transform='rotate('+Math.random()*360+'deg)';
     box.appendChild(c);
   }
-}
-function mostrarAcerto(n, listaAntes){
-  document.getElementById('acertoNum').innerText=n;
-  document.getElementById('acertoNums').innerText='10 da coluna eram: '+listaAntes.join(', ')+' • Você clicou: '+n;
-  document.getElementById('overlayAcerto').classList.add('mostrar');
-  soltarConfete();
-  setTimeout(fecharAcerto, 5000);
 }
 function mostrarAcertoAzul(n, colunas){
   document.getElementById('acertoAzulNum').innerText=n;
@@ -265,7 +234,9 @@ let pinchDist=0,pinchStart=1; let wrap=document.getElementById('wrap');
 wrap.addEventListener('touchstart',e=>{ if(e.touches.length===2){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; pinchDist=Math.sqrt(dx*dx+dy*dy); pinchStart=zoomLevel; } },{passive:true});
 wrap.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinchDist>0){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; let d=Math.sqrt(dx*dx+dy*dy); zoomLevel=Math.min(2.5,Math.max(1,pinchStart*(d/pinchDist))); let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); } },{passive:true});
 let lastTap=0; wrap.addEventListener('touchend',()=>{ let n=Date.now(); if(n-lastTap<350){ zoomLevel=1; aplicaZoom(); } lastTap=n; });
+// AMARELO DESATIVADO - NÃO USA MAIS
 const MAPA_LISTA={1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:30,14:25,15:29,16:28,17:2,18:22,19:34,20:4,21:27,22:21,23:9,24:23,25:7};
+// SUA TABELA DO AZUL - SÓ ELA VALE PRO CERTO / ERRO
 const MAPA_AZUL={1:[2,3],2:[2,3],3:[2,3],4:[1,2],5:[1,2],6:[1,2],7:[1,2],8:[1,2],9:[1,3],10:[1,3],11:[2,3],12:[1,2],13:[1,3],14:[1,2],15:[2,3],16:[1,3],17:[2,3],18:[2,3],19:[1,3],20:[1,3],21:[2,3],22:[1,2],23:[2,3],24:[2,3],25:[1,2],26:[1,3],27:[2,3],28:[2,3],29:[1,3],30:[1,3],31:[2,3],32:[1,2],33:[1,2],34:[1,3],35:[1,2],36:[1,2],0:[]};
 const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
 const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
@@ -292,6 +263,7 @@ function ehColunaParaJogar(n){
   if(c===0) return false;
   return apostaAzul.includes(c);
 }
+// CERTO / ERRO USA SÓ O NÚMERO CLICADO, SEM TRADUZIR
 function processarAzul(n){
   let resultado = '';
   if(histClique.length>0 && apostaAzul.length>0){
@@ -313,37 +285,16 @@ function processarAzul(n){
   return resultado;
 }
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
-const RODA=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const PISTA_TOP=[5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3];
 const PISTA_BOTTOM=[8,30,11,36,13,27,6,34,17,25,2,21,4,19,15];
 const PISTA_ESQ=[10,23];
 const PISTA_DIR=[26];
 const SETORES={serie58:{nome:'SERIE 5/8', nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS', nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3', nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL', nums:[26,0,32,15,3,35]}};
 let setorAtivo=null;
-let ultimoForaLista=null;
-function estaPausado(){ return hist.length>=10; }
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-function janela10(){ return hist.slice(-10); }
-function vizinhosDe(n){
-  let idx = RODA.indexOf(n);
-  if(idx===-1) return [n];
-  let total = RODA.length;
-  let lista = [];
-  for(let d=-2; d<=2; d++){ lista.push(RODA[(idx+d+total)%total]); }
-  return lista;
-}
-function marcadosDos10(){
-  if(hist.length<10) return [];
-  let set = new Set();
-  janela10().forEach(n=>{ vizinhosDe(n).forEach(v=>set.add(v)); });
-  return [...set].sort((a,b)=>a-b);
-}
-function ehMarcadoReal(r){ if(!estaPausado()) return false; return marcadosDos10().includes(r); }
-function deveAmareloReal(r){ if(!estaPausado()) return false; return !ehMarcadoReal(r); }
-function deveAmareloMesa(n){ return deveAmareloReal(traduzir(n)); }
 function criarPistaNum(n){
   let d=document.createElement('div');
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(deveAmareloMesa(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n) ? ' azul-piscando':'');
+  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(ehColunaParaJogar(n) ? ' azul-piscando':'');
   d.onclick=()=>{ pick(n); };
   d.innerHTML=`<span>${n}</span>`;
   return d;
@@ -368,86 +319,73 @@ function clicarSetor(setor, el){
 function abrirPista(){ montarPista(); document.getElementById('pistaOverlay').classList.add('aberto'); }
 function fecharPista(){ document.getElementById('pistaOverlay').classList.remove('aberto'); }
 function fecharPistaEAplicar(){ fecharPista(); render(); }
-let hist = JSON.parse(localStorage.getItem('historico_rafigasp')||'[]');
 let histClique = JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
-if(histClique.length===0 && hist.length>0){ histClique=[...hist]; }
 let undoStack = [];
 function salvarSnapshot(){
-  undoStack.push(JSON.stringify({hist:[...hist], histClique:[...histClique], ultimoForaLista:ultimoForaLista, apostaAzul:[...apostaAzul], resultadosAzul:[...resultadosAzul]}));
+  undoStack.push(JSON.stringify({histClique:[...histClique], apostaAzul:[...apostaAzul], resultadosAzul:[...resultadosAzul]}));
   if(undoStack.length>100) undoStack.shift();
 }
-function bolaPequena(n){ return `<div class="bola-top pequena ${cor(n)}">${n}</div>`; }
 function render(){
   let crono=[...histClique];
   let marcas=calcularMarcas(crono);
   let esq = crono.map((n,i)=>({n,marca:marcas[i], idx:i})).reverse().slice(0,10);
-  document.getElementById('colEsq').innerHTML = esq.length ? esq.map((o,pi)=>`<div class="num ${cor(o.n)} ${pi<10?'contando':''}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
+  document.getElementById('colEsq').innerHTML = esq.length ? esq.map((o,pi)=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
+  // TOPO CIRCULADO: MOSTRA A COLUNA PRA JOGAR + ÚLTIMOS COM CERTO/ERRO
+  let jogarBox = document.getElementById('jogarBox');
+  if(histClique.length===0){
+    jogarBox.innerHTML = '<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">DIGITE<br>1º NÚMERO</div></div>';
+  } else if(apostaAzul.length>0){
+    jogarBox.innerHTML = '<div class="jogar-box"><div class="jogar-label">JOGAR COLUNA</div><div class="jogar-col"><b>'+apostaAzul.join(' / ')+'</b></div></div>';
+  } else {
+    jogarBox.innerHTML = '<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">SEM<br>APOSTA (0)</div></div>';
+  }
+  let topUlt = document.getElementById('topUltimos');
+  if(crono.length===0){
+    topUlt.innerHTML = '<div style="color:#888;font-size:12px">Sem números ainda - digite o 1º na mesa</div>';
+  } else {
+    let ultimos = crono.map((n,i)=>({n, r: resultadosAzul[i]||''})).slice(-8);
+    topUlt.innerHTML = ultimos.map((o,i)=>{
+      let isUlt = i===ultimos.length-1;
+      let marca = '';
+      if(o.r==='CERTO') marca = '<span class="top-marca certo">✓</span>';
+      if(o.r==='ERRO') marca = '<span class="top-marca erro">✕</span>';
+      return '<div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>';
+    }).join('');
+  }
   let cont = document.getElementById('contador10');
-  if(hist.length<10){ cont.innerText = 'CONTANDO: '+hist.length+' / 10'; cont.style.color='#FFD700'; }
-  else { cont.innerText = '10 PRONTOS! ✅\n'+janela10().join(' • '); cont.style.color='#00E676'; }
   let st = document.getElementById('statusAzul');
-  if(histClique.length===0){ st.innerHTML='AZUL: ESPERANDO 1º'; st.className='status-azul-mini parado'; }
-  else if(apostaAzul.length>0){ st.innerHTML='AZUL: PISCANDO 🔵 COL '+apostaAzul.join(' E ')+' • APOSTA DO '+histClique[histClique.length-1]; st.className='status-azul-mini'; }
-  else { st.innerHTML='AZUL: SEM APOSTA (0)'; st.className='status-azul-mini parado'; }
+  if(histClique.length===0){ cont.innerText='AZUL: ESPERANDO 1º'; st.innerHTML='JOGAR: --'; }
+  else if(apostaAzul.length>0){ cont.innerText='AZUL: PISCANDO COL '+apostaAzul.join(' E '); st.innerHTML='JOGAR: COL '+apostaAzul.join(' / ')+' • ÚLTIMO: '+histClique[histClique.length-1]; }
+  else { cont.innerText='AZUL: SEM APOSTA (0)'; st.innerHTML='JOGAR: --'; }
   document.getElementById('histQtd').innerText = histClique.length+' números';
-  let pausado = estaPausado();
-  document.getElementById('quadradoAzul').classList.toggle('pausado', pausado);
   let grid = document.getElementById('gridMesa'); grid.innerHTML='';
   let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
   let colDasLinhas=[3,2,1];
-  let zeroClass='cell-mesa zero';
-  if(deveAmareloMesa(0)) zeroClass+=' amarelo-fixo';
-  let zeroDiv=document.createElement('div'); zeroDiv.className=zeroClass; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
+  let zeroDiv=document.createElement('div'); zeroDiv.className='cell-mesa zero'; zeroDiv.style.gridRow='1 / span 3'; zeroDiv.innerText='0'; zeroDiv.onclick=()=>pick(0); grid.appendChild(zeroDiv);
   linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{
-    let destaque = (setorAtivo && SETORES[setorAtivo].nums.includes(n)) ? ' destaque-eu' : '';
-    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(deveAmareloMesa(n)?' amarelo-fixo':'')+(ehColunaParaJogar(n) ? ' azul-piscando':'')+destaque; d.onclick=()=>pick(n);
+    let d=document.createElement('div'); d.className=`cell-mesa ${cor(n)}`+(ehColunaParaJogar(n) ? ' azul-piscando':''); d.onclick=()=>pick(n);
     d.innerHTML = `<span>${n}</span>`; grid.appendChild(d);
   }); let t=document.createElement('div'); t.className='cell-mesa to1'; if(apostaAzul.includes(colDasLinhas[idxLinha])) t.classList.add('azul-piscando'); t.innerText='2 to 1'; grid.appendChild(t); });
   if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
-  if(histClique.length===0){ document.getElementById('primeiroFixo').innerHTML=''; document.getElementById('prevBolas').innerHTML=''; return; }
-  let primeiro = histClique[0];
-  document.getElementById('primeiroFixo').innerHTML = `<div class="primeiro-fixo ${cor(primeiro)}">${primeiro}</div>`;
-  document.getElementById('prevBolas').innerHTML = hist.slice(0,10).map(n=>bolaPequena(n)).join('');
 }
 function pick(n){
   salvarSnapshot();
-  let real = traduzir(n);
   processarAzul(n);
-  if(estaPausado()){
-    let amareloAntes = deveAmareloReal(real);
-    let janelaAntes = [...janela10()];
-    histClique.push(n);
-    localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
-    if(amareloAntes){
-      hist=[]; ultimoForaLista=null; undoStack=[];
-      localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
-      render();
-      mostrarAcerto(n, janelaAntes);
-      return;
-    } else {
-      hist.push(real);
-      localStorage.setItem('historico_rafigasp',JSON.stringify(hist));
-      ultimoForaLista = n;
-      render(); return;
-    }
-  }
-  ultimoForaLista = null;
-  hist.push(real); histClique.push(n);
-  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); localStorage.setItem('ultimo_rafigasp',real);
-  if(hist.length===10){ render(); mostrarAtencao(); return; }
+  histClique.push(n);
+  localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
   render();
 }
 function removerUltimo(){
-  if(undoStack.length===0){ if(hist.length===0 && histClique.length===0) return; if(histClique.length>hist.length){ histClique.pop(); resultadosAzul.pop(); } else { hist.pop(); histClique.pop(); resultadosAzul.pop(); } apostaAzul = histClique.length>0 ? [...(MAPA_AZUL[histClique[histClique.length-1]]||[])] : []; salvarAzul(); }
+  if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaAzul = histClique.length>0 ? [...(MAPA_AZUL[histClique[histClique.length-1]]||[])] : []; salvarAzul(); }
   else{
     let s = JSON.parse(undoStack.pop());
-    hist = [...s.hist]; histClique = [...s.histClique]; ultimoForaLista = s.ultimoForaLista;
+    histClique = [...s.histClique];
     apostaAzul = [...s.apostaAzul]; resultadosAzul = [...s.resultadosAzul]; salvarAzul();
   }
-  localStorage.setItem('historico_rafigasp',JSON.stringify(hist)); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+  localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
   render();
 }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; hist=[]; histClique=[]; setorAtivo=null; undoStack=[]; ultimoForaLista=null; apostaAzul=[]; resultadosAzul=[]; salvarAzul(); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('ultimo_rafigasp'); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; salvarAzul(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); render(); }
 render(); montarPista();
 </script>
 </body>

@@ -23,14 +23,8 @@ body{touch-action:pan-x pan-y}
 .logo small{font-size:9px;color:#888;font-weight:400;display:block}
 .zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
-.quadrado-azul{flex:1;display:flex;gap:6px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 8px;align-items:stretch;justify-content:flex-start;overflow:hidden;box-shadow:0 0 12px rgba(0,229,255,0.3);cursor:pointer;flex-wrap:nowrap}
-/* RETÂNGULO GRANDE DE FORA - VERMELHO NO LUGAR DO AZUL QUANDO ERRA */
-.quadrado-azul.pisca-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 20px #FF0000,0 0 34px #FF0000,inset 0 0 14px rgba(255,0,0,0.4);animation:piscarRetanguloVermelho 0.7s infinite}
-.quadrado-azul.pisca-verde{border:3px solid #00FF00!important;box-shadow:0 0 20px #00FF00,0 0 34px #00FF00,inset 0 0 14px rgba(0,255,0,0.4);animation:piscarRetanguloVerde 0.7s infinite}
-.quadrado-azul.pisca-azul{border:3px solid #00E5FF!important;box-shadow:0 0 18px #00E5FF,0 0 30px #00E5FF;animation:piscarRetanguloAzul 0.8s infinite}
-@keyframes piscarRetanguloVermelho{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 20px #FF0000,0 0 34px #FF0000}50%{opacity:0.4;transform:scale(1.01);box-shadow:0 0 4px #FF0000}}
-@keyframes piscarRetanguloVerde{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 20px #00FF00,0 0 34px #00FF00}50%{opacity:0.6;transform:scale(1.01);box-shadow:0 0 4px #00FF00}}
-@keyframes piscarRetanguloAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.01)}}
+/* RETÂNGULO GRANDE DE FORA - PARADO, NÃO PISCA */
+.quadrado-azul{flex:1;display:flex;gap:6px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 8px;align-items:stretch;justify-content:flex-start;overflow:hidden;cursor:pointer;flex-wrap:nowrap}
 .jogar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:102px;border-right:2px solid #00E5FF;padding-right:8px}
 .jogar-label{font-size:10px;font-weight:900;color:#00E5FF;letter-spacing:1px}
 .jogar-col{font-size:22px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
@@ -38,24 +32,25 @@ body{touch-action:pan-x pan-y}
 .jogar-sem{font-size:13px;font-weight:900;color:#888;line-height:1.2;text-align:center}
 .hist-separado{flex:1;display:flex;gap:6px;min-width:0}
 .hist-col{flex:1;display:flex;flex-direction:column;min-width:0;background:#0a0f1a;border:2px solid #333;border-radius:8px;overflow:hidden}
-.hist-col.ativo{border-color:#00E5FF}
+/* SÓ O RETÂNGULO PEQUENO PISCA */
+.hist-col.pisca-vermelho{border:3px solid #FF0000;box-shadow:0 0 16px #FF0000;animation:piscarPequenoVermelho 0.7s infinite}
+@keyframes piscarPequenoVermelho{0%,100%{opacity:1}50%{opacity:0.3}}
+.hist-col.pisca-verde{border:3px solid #00FF00;box-shadow:0 0 16px #00FF00;animation:piscarPequenoVerde 0.7s infinite}
+@keyframes piscarPequenoVerde{0%,100%{opacity:1}50%{opacity:0.5}}
+.hist-col.pisca-azul{border:3px solid #00E5FF;box-shadow:0 0 16px #00E5FF;animation:piscarPequenoAzul 0.8s infinite}
+@keyframes piscarPequenoAzul{0%,100%{opacity:1}50%{opacity:0.4}}
 .hist-col-titulo{font-size:10px;font-weight:900;text-align:center;padding:3px 2px;background:#1a1a1a;color:#00E5FF;white-space:nowrap}
 .hist-col-titulo span{color:#888;font-weight:400}
-.placar-verde{color:#00FF00!important;font-weight:900;text-shadow:0 0 8px #00FF00}
-.placar-vermelho{color:#FF0000!important;font-weight:900;text-shadow:0 0 8px #FF0000}
+.placar-verde{color:#00FF00;font-weight:900}
+.placar-vermelho{color:#FF0000;font-weight:900}
 .hist-col-nums{display:flex;gap:3px;padding:4px;overflow:hidden;flex-wrap:nowrap;align-items:center;justify-content:flex-start;min-height:38px}
 .hist-col-vazio{font-size:10px;color:#666;text-align:center;width:100%}
-/* NÚMEROS ESTILO NATALINO 🎄❄️ */
-.top-num{width:34px;height:34px;min-width:34px;border-radius:50%;border:2px solid #FFD700!important;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;position:relative;text-shadow:0 0 4px #fff,0 1px 2px #000;box-shadow:0 0 6px rgba(255,0,0,0.8),0 0 6px rgba(0,255,0,0.8),inset 0 0 6px rgba(255,255,255,0.25)}
-.top-num.red{background:linear-gradient(145deg,#FF0000,#8B0000)!important}
-.top-num.black{background:linear-gradient(145deg,#3a3a3a,#111)!important}
-.top-num.green{background:linear-gradient(145deg,#00AA00,#004400)!important}
-.top-num::before{content:'❄';position:absolute;left:-2px;top:-6px;font-size:8px;color:#fff;opacity:0.9;text-shadow:0 0 3px #00E5FF}
-.top-num::after{content:'🎄';position:absolute;right:-3px;bottom:-6px;font-size:7px;opacity:0.9}
-.top-num.ultimo{width:38px;height:38px;min-width:38px;font-size:15px;border-width:3px;border-color:#FFD700!important;box-shadow:0 0 12px #FFD700,0 0 12px #FF0000,0 0 12px #00FF00}
-.top-marca{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #fff;z-index:2}
-.top-marca.certo{background:#00FF00;color:#000;box-shadow:0 0 8px #00FF00}
-.top-marca.erro{background:#FF0000;color:#fff;box-shadow:0 0 8px #FF0000}
+.top-num{width:32px;height:32px;min-width:32px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;position:relative}
+.top-num.red{background:#b50000}.top-num.black{background:#222}.top-num.green{background:#00a000}
+.top-num.ultimo{width:36px;height:36px;min-width:36px;font-size:15px;border-width:3px;border-color:#00E5FF}
+.top-marca{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000}
+.top-marca.certo{background:#00FF00;color:#000}
+.top-marca.erro{background:#FF0000;color:#fff}
 .btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
 .btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0;overflow:hidden}
@@ -64,11 +59,11 @@ body{touch-action:pan-x pan-y}
 #colEsq::-webkit-scrollbar{width:3px}
 #colEsq::-webkit-scrollbar-thumb{background:#D4AF37;border-radius:3px}
 .btn-remover{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:7px 4px;border-radius:8px;font-size:10px;text-align:center;font-weight:900;cursor:pointer;line-height:1.2;flex-shrink:0}
-.col-esq .num{border:2px solid #FFD700;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative;box-shadow:0 0 4px rgba(255,0,0,0.5),0 0 4px rgba(0,255,0,0.5)}
+.col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative}
 .col-esq .num.red{background:#6b0000}.col-esq .num.black{background:#222}.col-esq .num.green{background:#00a000}
 .marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;line-height:1}
-.marca.x{color:#FF0000;text-shadow:0 0 10px #FF0000}
-.marca.c{color:#00FF00;text-shadow:0 0 10px #00FF00}
+.marca.x{color:#FF0000}
+.marca.c{color:#00FF00}
 .btn-historico{background:#00E5FF;color:#000;border:0;padding:10px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px;line-height:1.2;box-shadow:0 0 10px rgba(0,229,255,0.4);flex-shrink:0;position:sticky;bottom:0;z-index:10;width:100%}
 .btn-historico small{display:block;font-size:9px;font-weight:700;margin-top:2px}
 .status-azul-mini{font-size:9px;font-weight:900;color:#00E5FF;text-align:center;line-height:1.2;flex-shrink:0}
@@ -127,7 +122,7 @@ body{touch-action:pan-x pan-y}
 .hist-sep-titulo{background:#222;padding:8px 10px;font-size:13px;font-weight:900;color:#00E5FF}
 .hist-sep-titulo span{color:#888;font-weight:400;font-size:11px}
 .hist-sep-nums{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
-.hist-sep-num{width:38px;height:38px;border-radius:50%;border:2px solid #FFD700;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative;box-shadow:0 0 6px rgba(255,0,0,0.7),0 0 6px rgba(0,255,0,0.7)}
+.hist-sep-num{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative}
 .hist-sep-num.red{background:#C62828}.hist-sep-num.black{background:#2b2e35}.hist-sep-num.green{background:#2E7D32}
 </style>
 </head>
@@ -325,30 +320,27 @@ function render(){
   } else {
     jogarBox.innerHTML = '<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">SEM<br>APOSTA (0)</div></div>';
   }
-  // RETÂNGULO GRANDE DE FORA PISCA VERMELHO NO LUGAR DO AZUL QUANDO ERRA
-  let quad = document.getElementById('quadradoAzul');
-  let ultimoRes = resultadosAzul[resultadosAzul.length-1]||'';
-  quad.classList.remove('pisca-vermelho','pisca-verde','pisca-azul');
-  if(histClique.length>1){
-    if(ultimoRes==='ERRO') quad.classList.add('pisca-vermelho');
-    else if(ultimoRes==='CERTO') quad.classList.add('pisca-verde');
-    else quad.classList.add('pisca-azul');
-  } else if(histClique.length===1){
-    quad.classList.add('pisca-azul');
-  }
   let grupos = agruparPorCol();
   let atual = apostaAzul.length===2 ? apostaAzul.join('/') : '';
+  let ultimoCol = apostaDeCada[apostaDeCada.length-1]||'';
+  let ultimoRes = resultadosAzul[resultadosAzul.length-1]||'';
   let histSep = document.getElementById('histSeparado');
   histSep.innerHTML = [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
     let itens = (grupos[chave]||[]).slice(-5);
     let certos = (grupos[chave]||[]).filter(x=>x.r==='CERTO').length;
     let erros = (grupos[chave]||[]).filter(x=>x.r==='ERRO').length;
+    let classe = '';
+    if(chave===ultimoCol && ultimoRes){
+      classe = ultimoRes==='ERRO' ? ' pisca-vermelho' : ' pisca-verde';
+    } else if(chave===atual){
+      classe = ' pisca-azul';
+    }
     let numsHtml = itens.length===0 ? '<div class="hist-col-vazio">--</div>' : itens.map((o)=>{
       let isUlt = o.idx===crono.length-1;
       let marca = o.r==='CERTO' ? '<span class="top-marca certo">✓</span>' : o.r==='ERRO' ? '<span class="top-marca erro">✕</span>' : '';
       return '<div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>';
     }).join('');
-    return '<div class="hist-col '+(atual===chave?'ativo':'')+'"><div class="hist-col-titulo">'+titulo+' <span><b class="placar-verde">'+certos+'✓</b> <b class="placar-vermelho">'+erros+'✕</b></span></div><div class="hist-col-nums">'+numsHtml+'</div></div>';
+    return '<div class="hist-col'+classe+'"><div class="hist-col-titulo">'+titulo+' <span><b class="placar-verde">'+certos+'✓</b> <b class="placar-vermelho">'+erros+'✕</b></span></div><div class="hist-col-nums">'+numsHtml+'</div></div>';
   }).join('');
   let cont = document.getElementById('contador10');
   let st = document.getElementById('statusAzul');

@@ -18,31 +18,30 @@ body{touch-action:pan-x pan-y}
 .banner img{width:100%;max-height:140px;object-fit:cover;display:block}
 .banner-fallback{display:none;font-size:22px;font-weight:900;color:#D4AF37;letter-spacing:2px;text-align:center;line-height:1.1;padding:12px}
 .banner-fallback small{display:block;font-size:10px;color:#888;letter-spacing:4px;font-weight:400}
-.topo{display:flex;gap:5px;align-items:center;height:62px;flex-shrink:0}
+.topo{display:flex;gap:5px;align-items:center;height:82px;flex-shrink:0}
 .logo{font-size:13px;font-weight:900;color:#D4AF37;line-height:1.1;white-space:nowrap}
 .logo small{font-size:9px;color:#888;font-weight:400;display:block}
 .zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
-/* QUADRADO DE CIMA AGORA É A COLUNA PRA JOGAR - NÃO É MAIS HISTÓRICO */
-.quadrado-azul{flex:1;display:flex;gap:8px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 10px;align-items:center;justify-content:flex-start;overflow:hidden;box-shadow:0 0 12px rgba(0,229,255,0.3);cursor:pointer;flex-wrap:nowrap}
-.quadrado-azul.pausado{border-color:#00E5FF!important;box-shadow:0 0 14px rgba(0,229,255,0.6)}
-.jogar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:110px;border-right:2px solid #00E5FF;padding-right:10px}
+.quadrado-azul{flex:1;display:flex;gap:6px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 8px;align-items:stretch;justify-content:flex-start;overflow:hidden;box-shadow:0 0 12px rgba(0,229,255,0.3);cursor:pointer;flex-wrap:nowrap}
+.jogar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:102px;border-right:2px solid #00E5FF;padding-right:8px}
 .jogar-label{font-size:10px;font-weight:900;color:#00E5FF;letter-spacing:1px}
 .jogar-col{font-size:22px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
 .jogar-col b{color:#00E5FF;font-size:26px}
-.jogar-sem{font-size:14px;font-weight:900;color:#888;line-height:1.2;text-align:center}
-.top-ultimos{display:flex;gap:5px;align-items:center;overflow:hidden;flex:1}
-.top-num{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0;position:relative}
+.jogar-sem{font-size:13px;font-weight:900;color:#888;line-height:1.2;text-align:center}
+.hist-separado{flex:1;display:flex;gap:6px;min-width:0}
+.hist-col{flex:1;display:flex;flex-direction:column;min-width:0;background:#0a0f1a;border:1px solid #333;border-radius:8px;overflow:hidden}
+.hist-col.ativo{border-color:#00E5FF;box-shadow:0 0 8px rgba(0,229,255,0.5)}
+.hist-col-titulo{font-size:10px;font-weight:900;text-align:center;padding:3px 2px;background:#1a1a1a;color:#00E5FF;white-space:nowrap}
+.hist-col-titulo span{color:#888;font-weight:400}
+.hist-col-nums{display:flex;gap:3px;padding:4px;overflow:hidden;flex-wrap:nowrap;align-items:center;justify-content:flex-start;min-height:38px}
+.hist-col-vazio{font-size:10px;color:#666;text-align:center;width:100%}
+.top-num{width:32px;height:32px;min-width:32px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;position:relative}
 .top-num.red{background:#b50000}.top-num.black{background:#222}.top-num.green{background:#00a000}
-.top-num.ultimo{width:46px;height:46px;min-width:46px;font-size:20px;border-width:3px;border-color:#00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.7)}
-.top-marca{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;border:2px solid #000}
+.top-num.ultimo{width:36px;height:36px;min-width:36px;font-size:15px;border-width:3px;border-color:#00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.7)}
+.top-marca{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;border:2px solid #000}
 .top-marca.certo{background:#00E5FF;color:#000}
 .top-marca.erro{background:#FF1744}
-.bola-top{width:38px;height:38px;min-width:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0}
-.bola-top.red{background:#b50000}.bola-top.black{background:#222}.bola-top.green{background:#00a000}
-.bola-top.pequena{width:32px;height:32px;min-width:32px;font-size:14px;border-width:1.5px}
-.primeiro-fixo{width:56px;height:56px;min-width:56px;border-radius:50%;border:4px solid #FF0000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;flex-shrink:0;background:#1a1a1a;margin-right:14px}
-.primeiro-fixo.red{background:#b50000}.primeiro-fixo.black{background:#222}.primeiro-fixo.green{background:#00a000}
 .btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
 .btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
 .meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0;overflow:hidden}
@@ -67,7 +66,6 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
-@keyframes piscar{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.05)}}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
@@ -130,6 +128,13 @@ body{touch-action:pan-x pan-y}
 .btn-hist-voltar{flex:1;background:#D4AF37;color:#000;border:0;padding:12px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 .btn-hist-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:12px 14px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 .hist-vazio{color:#888;text-align:center;padding:30px 10px;font-size:14px;line-height:1.5}
+.hist-sep{display:flex;flex-direction:column;gap:10px}
+.hist-sep-bloco{border:1px solid #333;border-radius:10px;overflow:hidden}
+.hist-sep-titulo{background:#222;padding:8px 10px;font-size:13px;font-weight:900;color:#00E5FF}
+.hist-sep-titulo span{color:#888;font-weight:400;font-size:11px}
+.hist-sep-nums{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.hist-sep-num{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative}
+.hist-sep-num.red{background:#C62828}.hist-sep-num.black{background:#2b2e35}.hist-sep-num.green{background:#2E7D32}
 </style>
 </head>
 <body>
@@ -142,8 +147,7 @@ body{touch-action:pan-x pan-y}
   <div class="topo">
     <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
     <div class="logo">‹ RAFIGASP<small>COACH DA ROLETA</small></div>
-    <!-- AQUI ONDE VOCÊ CIRCULOU: AGORA MOSTRA A COLUNA PRA JOGAR + ÚLTIMO COM CERTO/ERRO -->
-    <div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="topUltimos" class="top-ultimos"></div></div>
+    <div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="histSeparado" class="hist-separado"></div></div>
     <button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU</button>
     <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
     <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
@@ -175,7 +179,7 @@ body{touch-action:pan-x pan-y}
 </div>
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
   <div class="hist-stat">
-    <div class="hist-stat-top"><div class="hist-stat-titulo">Statistics</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
+    <div class="hist-stat-top"><div class="hist-stat-titulo">Statistics - Separado por Coluna</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
     <div class="hist-abas"><div class="hist-aba">Pie Chart</div><div class="hist-aba">Diagrams</div><div class="hist-aba ativo">Numbers</div></div>
     <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
     <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
@@ -212,15 +216,29 @@ function mostrarErroAzul(n, colunas, colCaiu){
   setTimeout(fecharErroAzul, 2500);
 }
 function abrirHistorico(){
-  let lista = [...histClique].reverse();
   let grid = document.getElementById('histNumbersGrid');
   let resumo = document.getElementById('histResumo');
-  if(lista.length===0){
+  if(histClique.length===0){
     grid.innerHTML = '<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>';
     resumo.innerText = '';
   } else {
-    grid.innerHTML = '<div class="hist-numbers-grid">' + lista.map((n,i)=>`<div class="hist-quad ${cor(n)} ${i===0?'primeiro':''}">${n}</div>`).join('') + '</div>';
-    resumo.innerText = lista.length + ' números • Mais novo na frente com borda dourada • O novo empurra o anterior';
+    let grupos = agruparPorCol();
+    let html = '<div class="hist-sep">';
+    [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
+      let itens = grupos[chave]||[];
+      let certos = itens.filter(x=>x.r==='CERTO').length;
+      let erros = itens.filter(x=>x.r==='ERRO').length;
+      html += '<div class="hist-sep-bloco"><div class="hist-sep-titulo">'+titulo+' <span>• '+certos+' ✓ CERTO • '+erros+' ✕ ERRO • '+itens.length+' jogadas</span></div><div class="hist-sep-nums">';
+      if(itens.length===0) html += '<span style="color:#666;font-size:12px">Nenhum número ainda nessa coluna</span>';
+      else html += itens.map(o=>{
+        let marca = o.r==='CERTO' ? '<span class="top-marca certo">✓</span>' : o.r==='ERRO' ? '<span class="top-marca erro">✕</span>' : '';
+        return '<div class="hist-sep-num '+cor(o.n)+'">'+o.n+marca+'</div>';
+      }).join('');
+      html += '</div></div>';
+    });
+    html += '</div>';
+    grid.innerHTML = html;
+    resumo.innerText = histClique.length + ' números no total';
   }
   document.getElementById('historicoOverlay').classList.add('aberto');
 }
@@ -234,9 +252,7 @@ let pinchDist=0,pinchStart=1; let wrap=document.getElementById('wrap');
 wrap.addEventListener('touchstart',e=>{ if(e.touches.length===2){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; pinchDist=Math.sqrt(dx*dx+dy*dy); pinchStart=zoomLevel; } },{passive:true});
 wrap.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinchDist>0){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; let d=Math.sqrt(dx*dx+dy*dy); zoomLevel=Math.min(2.5,Math.max(1,pinchStart*(d/pinchDist))); let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); } },{passive:true});
 let lastTap=0; wrap.addEventListener('touchend',()=>{ let n=Date.now(); if(n-lastTap<350){ zoomLevel=1; aplicaZoom(); } lastTap=n; });
-// AMARELO DESATIVADO - NÃO USA MAIS
 const MAPA_LISTA={1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:30,14:25,15:29,16:28,17:2,18:22,19:34,20:4,21:27,22:21,23:9,24:23,25:7};
-// SUA TABELA DO AZUL - SÓ ELA VALE PRO CERTO / ERRO
 const MAPA_AZUL={1:[2,3],2:[2,3],3:[2,3],4:[1,2],5:[1,2],6:[1,2],7:[1,2],8:[1,2],9:[1,3],10:[1,3],11:[2,3],12:[1,2],13:[1,3],14:[1,2],15:[2,3],16:[1,3],17:[2,3],18:[2,3],19:[1,3],20:[1,3],21:[2,3],22:[1,2],23:[2,3],24:[2,3],25:[1,2],26:[1,3],27:[2,3],28:[2,3],29:[1,3],30:[1,3],31:[2,3],32:[1,2],33:[1,2],34:[1,3],35:[1,2],36:[1,2],0:[]};
 const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
 const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
@@ -247,7 +263,8 @@ function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LI
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
 let apostaAzul = JSON.parse(localStorage.getItem('apostaAzul')||'[]');
 let resultadosAzul = JSON.parse(localStorage.getItem('resultadosAzul')||'[]');
-function salvarAzul(){ localStorage.setItem('apostaAzul', JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul', JSON.stringify(resultadosAzul)); }
+let apostaDeCada = JSON.parse(localStorage.getItem('apostaDeCada')||'[]');
+function salvarAzul(){ localStorage.setItem('apostaAzul', JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul', JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada', JSON.stringify(apostaDeCada)); }
 function calcularMarcas(crono){
   return crono.map((n,i)=>{
     if(i===0) return '';
@@ -263,9 +280,9 @@ function ehColunaParaJogar(n){
   if(c===0) return false;
   return apostaAzul.includes(c);
 }
-// CERTO / ERRO USA SÓ O NÚMERO CLICADO, SEM TRADUZIR
 function processarAzul(n){
   let resultado = '';
+  let apostaAnterior = [...apostaAzul];
   if(histClique.length>0 && apostaAzul.length>0){
     let colClicada = colunaDe(n);
     if(colClicada===0){
@@ -280,9 +297,20 @@ function processarAzul(n){
     }
   }
   resultadosAzul.push(resultado);
+  apostaDeCada.push(apostaAnterior.length===2 ? apostaAnterior.join('/') : '');
   apostaAzul = MAPA_AZUL[n] ? [...MAPA_AZUL[n]] : [];
   salvarAzul();
   return resultado;
+}
+function agruparPorCol(){
+  let g = {'1/2':[], '1/3':[], '2/3':[]};
+  histClique.forEach((n,i)=>{
+    if(i===0) return;
+    let chave = apostaDeCada[i] || '';
+    if(!g[chave]) g[chave]=[];
+    g[chave].push({n, r: resultadosAzul[i]||'', idx:i});
+  });
+  return g;
 }
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 const PISTA_TOP=[5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3];
@@ -322,7 +350,7 @@ function fecharPistaEAplicar(){ fecharPista(); render(); }
 let histClique = JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
 let undoStack = [];
 function salvarSnapshot(){
-  undoStack.push(JSON.stringify({histClique:[...histClique], apostaAzul:[...apostaAzul], resultadosAzul:[...resultadosAzul]}));
+  undoStack.push(JSON.stringify({histClique:[...histClique], apostaAzul:[...apostaAzul], resultadosAzul:[...resultadosAzul], apostaDeCada:[...apostaDeCada]}));
   if(undoStack.length>100) undoStack.shift();
 }
 function render(){
@@ -330,7 +358,6 @@ function render(){
   let marcas=calcularMarcas(crono);
   let esq = crono.map((n,i)=>({n,marca:marcas[i], idx:i})).reverse().slice(0,10);
   document.getElementById('colEsq').innerHTML = esq.length ? esq.map((o,pi)=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
-  // TOPO CIRCULADO: MOSTRA A COLUNA PRA JOGAR + ÚLTIMOS COM CERTO/ERRO
   let jogarBox = document.getElementById('jogarBox');
   if(histClique.length===0){
     jogarBox.innerHTML = '<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">DIGITE<br>1º NÚMERO</div></div>';
@@ -339,19 +366,20 @@ function render(){
   } else {
     jogarBox.innerHTML = '<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">SEM<br>APOSTA (0)</div></div>';
   }
-  let topUlt = document.getElementById('topUltimos');
-  if(crono.length===0){
-    topUlt.innerHTML = '<div style="color:#888;font-size:12px">Sem números ainda - digite o 1º na mesa</div>';
-  } else {
-    let ultimos = crono.map((n,i)=>({n, r: resultadosAzul[i]||''})).slice(-8);
-    topUlt.innerHTML = ultimos.map((o,i)=>{
-      let isUlt = i===ultimos.length-1;
-      let marca = '';
-      if(o.r==='CERTO') marca = '<span class="top-marca certo">✓</span>';
-      if(o.r==='ERRO') marca = '<span class="top-marca erro">✕</span>';
+  let grupos = agruparPorCol();
+  let atual = apostaAzul.length===2 ? apostaAzul.join('/') : '';
+  let histSep = document.getElementById('histSeparado');
+  histSep.innerHTML = [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
+    let itens = (grupos[chave]||[]).slice(-5);
+    let certos = (grupos[chave]||[]).filter(x=>x.r==='CERTO').length;
+    let erros = (grupos[chave]||[]).filter(x=>x.r==='ERRO').length;
+    let numsHtml = itens.length===0 ? '<div class="hist-col-vazio">--</div>' : itens.map((o)=>{
+      let isUlt = o.idx===crono.length-1;
+      let marca = o.r==='CERTO' ? '<span class="top-marca certo">✓</span>' : o.r==='ERRO' ? '<span class="top-marca erro">✕</span>' : '';
       return '<div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>';
     }).join('');
-  }
+    return '<div class="hist-col '+(atual===chave?'ativo':'')+'"><div class="hist-col-titulo">'+titulo+' <span>'+certos+'✓ '+erros+'✕</span></div><div class="hist-col-nums">'+numsHtml+'</div></div>';
+  }).join('');
   let cont = document.getElementById('contador10');
   let st = document.getElementById('statusAzul');
   if(histClique.length===0){ cont.innerText='AZUL: ESPERANDO 1º'; st.innerHTML='JOGAR: --'; }
@@ -376,16 +404,16 @@ function pick(n){
   render();
 }
 function removerUltimo(){
-  if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaAzul = histClique.length>0 ? [...(MAPA_AZUL[histClique[histClique.length-1]]||[])] : []; salvarAzul(); }
+  if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaDeCada.pop(); apostaAzul = histClique.length>0 ? [...(MAPA_AZUL[histClique[histClique.length-1]]||[])] : []; salvarAzul(); }
   else{
     let s = JSON.parse(undoStack.pop());
     histClique = [...s.histClique];
-    apostaAzul = [...s.apostaAzul]; resultadosAzul = [...s.resultadosAzul]; salvarAzul();
+    apostaAzul = [...s.apostaAzul]; resultadosAzul = [...s.resultadosAzul]; apostaDeCada = [...s.apostaDeCada]; salvarAzul();
   }
   localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
   render();
 }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; salvarAzul(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; salvarAzul(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); render(); }
 render(); montarPista();
 </script>
 </body>

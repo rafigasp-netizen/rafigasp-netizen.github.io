@@ -114,9 +114,10 @@ body{touch-action:pan-x pan-y}
 .hist-sep-bloco{border:2px solid #333;border-radius:10px;overflow:hidden}
 .hist-sep-titulo{background:#222;padding:8px 10px;font-size:13px;font-weight:900;color:#00E5FF}
 .hist-sep-titulo span{color:#888;font-weight:400;font-size:11px}
-.hist-sep-nums{display:flex;flex-wrap:wrap;gap:6px;padding:10px}
+.hist-sep-nums{display:flex;flex-wrap:wrap;gap:8px;padding:10px}
 .hist-sep-num{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative}
 .hist-sep-num.red{background:#C62828}.hist-sep-num.black{background:#2b2e35}.hist-sep-num.green{background:#2E7D32}
+.hist-sep-num.vazio{background:transparent!important;border:2px dashed #555!important}
 </style>
 </head>
 <body>
@@ -166,6 +167,23 @@ body{touch-action:pan-x pan-y}
 </div>
 <script>
 function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
+function montarParesHTML(itens,classeNum){
+let pares=[];
+for(let i=0;i<itens.length;i+=2){ pares.push(itens.slice(i,i+2)); }
+pares=pares.reverse();
+if(pares.length===0) return '<span style="color:#666;font-size:12px">Nenhum número ainda nessa coluna</span>';
+return pares.map((par)=>{
+if(par.length===1){
+let o=par[0];let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+return '<div class="par-num"><div class="'+classeNum+' vazio"> </div><div class="'+classeNum+' '+cor(o.n)+'">'+o.n+marca+'</div></div>';
+} else {
+let a=par[0],b=par[1];
+let mA=a.r==='CERTO'?'<span class="top-marca certo">✓</span>':a.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+let mB=b.r==='CERTO'?'<span class="top-marca certo">✓</span>':b.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+return '<div class="par-num"><div class="'+classeNum+' '+cor(b.n)+'">'+b.n+mB+'</div><div class="'+classeNum+' '+cor(a.n)+'">'+a.n+mA+'</div></div>';
+}
+}).join('');
+}
 function abrirHistorico(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; }
@@ -174,8 +192,7 @@ let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
 let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
 html+='<div class="hist-sep-bloco"><div class="hist-sep-titulo">'+titulo+' <span>• <b class="placar-verde">'+certos+' ✓</b> • <b class="placar-vermelho">'+erros+' ✕</b> • '+itens.length+' jogadas</span></div><div class="hist-sep-nums">';
-if(itens.length===0) html+='<span style="color:#666;font-size:12px">Nenhum número ainda nessa coluna</span>';
-else html+=itens.map(o=>{ let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':''; return '<div class="hist-sep-num '+cor(o.n)+'">'+o.n+marca+'</div>'; }).join('');
+html+=montarParesHTML(itens,'hist-sep-num');
 html+='</div></div>'; });
 html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total'; }
 document.getElementById('historicoOverlay').classList.add('aberto'); }

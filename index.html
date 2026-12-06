@@ -120,80 +120,63 @@ body{touch-action:pan-x pan-y}
 <body>
 <div id="virar"><span style="font-size:60px">🔄</span><b style="font-size:22px;color:#D4AF37">VIRE O CELULAR</b><p style="color:#aaa;font-size:13px">Esse modelo é em PAISAGEM.<br>Vire o celular deitado para usar igual a foto.</p><button onclick="document.getElementById('virar').style.display='none'" style="background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900">USAR ASSIM MESMO</button></div>
 <div id="wrap"><div id="app">
-  <div class="banner">
-    <img src="logo.png" alt="RAFIGASP" onerror="this.style.display='none';document.getElementById('bannerFallback').style.display='block'">
-    <div class="banner-fallback" id="bannerFallback">RAFIGASP<small>COACH DA ROLETA</small></div>
-  </div>
-  <div class="topo">
-    <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
-    <div class="logo">‹ RAFIGASP<small>COACH DA ROLETA</small></div>
-    <div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="histSeparado" class="hist-separado"></div></div>
-    <button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU</button>
-    <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
-    <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
-    <div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
-  </div>
-  <div class="meio">
-    <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO<small id="histQtd">0 números</small></button></div>
-    <div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
-  </div>
+<div class="banner"><img src="logo.png" alt="RAFIGASP" onerror="this.style.display='none';document.getElementById('bannerFallback').style.display='block'"><div class="banner-fallback" id="bannerFallback">RAFIGASP<small>COACH DA ROLETA</small></div></div>
+<div class="topo">
+<div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
+<div class="logo">‹ RAFIGASP<small>COACH DA ROLETA</small></div>
+<div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="histSeparado" class="hist-separado"></div></div>
+<button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU</button>
+<div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
+<button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
+<div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
+</div>
+<div class="meio">
+<div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO<small id="histQtd">0 números</small></button></div>
+<div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
+</div>
 </div></div>
 <div class="zoomInfo" id="zoomInfo"></div>
 <div id="pistaOverlay">
-  <div class="pista-titulo">European Roulette</div>
-  <div class="pista">
-    <div class="pista-top" id="pistaTop"></div>
-    <div class="pista-meio">
-      <div class="pista-lado" id="pistaEsq"></div>
-      <div class="pista-centro">
-        <div class="pista-setor" data-setor="serie58" onclick="clicarSetor('serie58',this)">SERIE 5/8</div>
-        <div class="pista-setor" data-setor="orphelins" onclick="clicarSetor('orphelins',this)">ORPHELINS</div>
-        <div class="pista-setor" data-setor="serie023" onclick="clicarSetor('serie023',this)">SERIE 0/2/3</div>
-        <div class="pista-setor" data-setor="zero" onclick="clicarSetor('zero',this)">ZERO SPIEL</div>
-      </div>
-      <div class="pista-lado" id="pistaDir"></div>
-    </div>
-    <div class="pista-bottom" id="pistaBottom"></div>
-  </div>
-  <div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
+<div class="pista-titulo">European Roulette</div>
+<div class="pista">
+<div class="pista-top" id="pistaTop"></div>
+<div class="pista-meio">
+<div class="pista-lado" id="pistaEsq"></div>
+<div class="pista-centro">
+<div class="pista-setor" data-setor="serie58" onclick="clicarSetor('serie58',this)">SERIE 5/8</div>
+<div class="pista-setor" data-setor="orphelins" onclick="clicarSetor('orphelins',this)">ORPHELINS</div>
+<div class="pista-setor" data-setor="serie023" onclick="clicarSetor('serie023',this)">SERIE 0/2/3</div>
+<div class="pista-setor" data-setor="zero" onclick="clicarSetor('zero',this)">ZERO SPIEL</div>
+</div>
+<div class="pista-lado" id="pistaDir"></div>
+</div>
+<div class="pista-bottom" id="pistaBottom"></div>
+</div>
+<div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
 </div>
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
-  <div class="hist-stat">
-    <div class="hist-stat-top"><div class="hist-stat-titulo">Statistics - Separado por Coluna</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
-    <div class="hist-abas"><div class="hist-aba">Pie Chart</div><div class="hist-aba">Diagrams</div><div class="hist-aba ativo">Numbers</div></div>
-    <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
-    <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
-  </div>
+<div class="hist-stat">
+<div class="hist-stat-top"><div class="hist-stat-titulo">Statistics - Separado por Coluna</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
+<div class="hist-abas"><div class="hist-aba">Pie Chart</div><div class="hist-aba">Diagrams</div><div class="hist-aba ativo">Numbers</div></div>
+<div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
+<div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
+</div>
 </div>
 <script>
 function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
 function abrirHistorico(){
-  let grid = document.getElementById('histNumbersGrid');
-  let resumo = document.getElementById('histResumo');
-  if(histClique.length===0){
-    grid.innerHTML = '<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>';
-    resumo.innerText = '';
-  } else {
-    let grupos = agruparPorCol();
-    let html = '<div class="hist-sep">';
-    [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
-      let itens = grupos[chave]||[];
-      let certos = itens.filter(x=>x.r==='CERTO').length;
-      let erros = itens.filter(x=>x.r==='ERRO').length;
-      html += '<div class="hist-sep-bloco"><div class="hist-sep-titulo">'+titulo+' <span>• <b class="placar-verde">'+certos+' ✓</b> • <b class="placar-vermelho">'+erros+' ✕</b> • '+itens.length+' jogadas</span></div><div class="hist-sep-nums">';
-      if(itens.length===0) html += '<span style="color:#666;font-size:12px">Nenhum número ainda nessa coluna</span>';
-      else html += itens.map(o=>{
-        let marca = o.r==='CERTO' ? '<span class="top-marca certo">✓</span>' : o.r==='ERRO' ? '<span class="top-marca erro">✕</span>' : '';
-        return '<div class="hist-sep-num '+cor(o.n)+'">'+o.n+marca+'</div>';
-      }).join('');
-      html += '</div></div>';
-    });
-    html += '</div>';
-    grid.innerHTML = html;
-    resumo.innerText = histClique.length + ' números no total';
-  }
-  document.getElementById('historicoOverlay').classList.add('aberto');
-}
+let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
+if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; }
+else{
+let grupos=agruparPorCol();let html='<div class="hist-sep">';
+[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
+let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
+html+='<div class="hist-sep-bloco"><div class="hist-sep-titulo">'+titulo+' <span>• <b class="placar-verde">'+certos+' ✓</b> • <b class="placar-vermelho">'+erros+' ✕</b> • '+itens.length+' jogadas</span></div><div class="hist-sep-nums">';
+if(itens.length===0) html+='<span style="color:#666;font-size:12px">Nenhum número ainda nessa coluna</span>';
+else html+=itens.map(o=>{ let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':''; return '<div class="hist-sep-num '+cor(o.n)+'">'+o.n+marca+'</div>'; }).join('');
+html+='</div></div>'; });
+html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total'; }
+document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
 let zoomLevel=1;
 function aplicaZoom(){ let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); let i=document.getElementById('zoomInfo'); i.textContent='Zoom '+Math.round(zoomLevel*100)+'%'; i.style.display='block'; setTimeout(()=>i.style.display='none',1000); }
@@ -213,95 +196,73 @@ function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO':'MODO NORMAL'); render(); }
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
-let apostaAzul = JSON.parse(localStorage.getItem('apostaAzul')||'[]');
-let resultadosAzul = JSON.parse(localStorage.getItem('resultadosAzul')||'[]');
-let apostaDeCada = JSON.parse(localStorage.getItem('apostaDeCada')||'[]');
-function salvarAzul(){ localStorage.setItem('apostaAzul', JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul', JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada', JSON.stringify(apostaDeCada)); }
-function calcularMarcas(crono){
-  return crono.map((n,i)=>{
-    if(i===0) return '';
-    let r = resultadosAzul[i] || '';
-    if(r==='CERTO') return '<span class="marca c">✓</span>';
-    if(r==='ERRO') return '<span class="marca x">✕</span>';
-    return '';
-  });
-}
-function ehColunaParaJogar(n){
-  if(apostaAzul.length===0) return false;
-  let c = colunaDe(n);
-  if(c===0) return false;
-  return apostaAzul.includes(c);
-}
+let apostaAzul=JSON.parse(localStorage.getItem('apostaAzul')||'[]');
+let resultadosAzul=JSON.parse(localStorage.getItem('resultadosAzul')||'[]');
+let apostaDeCada=JSON.parse(localStorage.getItem('apostaDeCada')||'[]');
+function salvarAzul(){ localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); }
+function calcularMarcas(crono){ return crono.map((n,i)=>{ if(i===0) return ''; let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
+function ehColunaParaJogar(n){ if(apostaAzul.length===0) return false; let c=colunaDe(n); if(c===0) return false; return apostaAzul.includes(c); }
 function processarAzul(n){
-  let resultado = '';
-  let apostaAnterior = [...apostaAzul];
-  if(histClique.length>0 && apostaAzul.length>0){
-    let colClicada = colunaDe(n);
-    if(colClicada===0){ resultado='ERRO'; }
-    else if(apostaAzul.includes(colClicada)){ resultado='CERTO'; }
-    else { resultado='ERRO'; }
-  }
-  resultadosAzul.push(resultado);
-  apostaDeCada.push(apostaAnterior.length===2 ? apostaAnterior.join('/') : '');
-  apostaAzul = MAPA_AZUL[n] ? [...MAPA_AZUL[n]] : [];
-  salvarAzul();
-  return resultado;
-}
+let resultado='';let apostaAnterior=[...apostaAzul];
+if(histClique.length>0 && apostaAzul.length>0){ let colClicada=colunaDe(n); if(colClicada===0){ resultado='ERRO'; } else if(apostaAzul.includes(colClicada)){ resultado='CERTO'; } else { resultado='ERRO'; } }
+resultadosAzul.push(resultado);apostaDeCada.push(apostaAnterior.length===2?apostaAnterior.join('/'):'');apostaAzul=MAPA_AZUL[n]?[...MAPA_AZUL[n]]:[];salvarAzul();return resultado; }
 function agruparPorCol(){
-  let g = {'1/2':[], '1/3':[], '2/3':[]};
-  histClique.forEach((n,i)=>{
-    if(i===0) return;
-    let chave = apostaDeCada[i] || '';
-    if(!g[chave]) g[chave]=[];
-    g[chave].push({n, r: resultadosAzul[i]||'', idx:i});
-  });
-  return g;
-}
+let g={'1/2':[],'1/3':[],'2/3':[]};
+histClique.forEach((n,i)=>{ if(i===0) return; let chave=apostaDeCada[i]||''; if(!g[chave]) g[chave]=[]; g[chave].push({n,r:resultadosAzul[i]||'',idx:i}); });
+return g; }
 const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
 const PISTA_TOP=[5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3];
 const PISTA_BOTTOM=[8,30,11,36,13,27,6,34,17,25,2,21,4,19,15];
 const PISTA_ESQ=[10,23];
 const PISTA_DIR=[26];
-const SETORES={serie58:{nome:'SERIE 5/8', nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS', nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3', nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL', nums:[26,0,32,15,3,35]}};
+const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
 let setorAtivo=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-function criarPistaNum(n){
-  let d=document.createElement('div');
-  d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(ehColunaParaJogar(n) ? ' azul-piscando':'');
-  d.onclick=()=>{ pick(n); };
-  d.innerHTML=`<span>${n}</span>`;
-  return d;
-}
+function criarPistaNum(n){ let d=document.createElement('div'); d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(ehColunaParaJogar(n)?' azul-piscando':''); d.onclick=()=>{ pick(n); }; d.innerHTML='<span>'+n+'</span>'; return d; }
 function montarPista(){
-  let top=document.getElementById('pistaTop'); top.innerHTML='';
-  PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n)));
-  let bot=document.getElementById('pistaBottom'); bot.innerHTML='';
-  PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n)));
-  let esq=document.getElementById('pistaEsq'); esq.innerHTML='';
-  PISTA_ESQ.forEach(n=>esq.appendChild(criarPistaNum(n)));
-  let dir=document.getElementById('pistaDir'); dir.innerHTML='';
-  PISTA_DIR.forEach(n=>dir.appendChild(criarPistaNum(n)));
-  if(setorAtivo){ document.querySelectorAll('.pista-setor').forEach(el=>{ if(el.dataset.setor===setorAtivo) el.classList.add('ativo'); }); }
-}
-function clicarSetor(setor, el){
-  setorAtivo = setorAtivo===setor ? null : setor;
-  document.querySelectorAll('.pista-setor').forEach(d=>d.classList.remove('ativo'));
-  if(setorAtivo){ if(el) el.classList.add('ativo'); }
-  montarPista(); render();
-}
+let top=document.getElementById('pistaTop');top.innerHTML='';PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n)));
+let bot=document.getElementById('pistaBottom');bot.innerHTML='';PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n)));
+let esq=document.getElementById('pistaEsq');esq.innerHTML='';PISTA_ESQ.forEach(n=>esq.appendChild(criarPistaNum(n)));
+let dir=document.getElementById('pistaDir');dir.innerHTML='';PISTA_DIR.forEach(n=>dir.appendChild(criarPistaNum(n)));
+if(setorAtivo){ document.querySelectorAll('.pista-setor').forEach(el=>{ if(el.dataset.setor===setorAtivo) el.classList.add('ativo'); }); } }
+function clicarSetor(setor,el){ setorAtivo=setorAtivo===setor?null:setor; document.querySelectorAll('.pista-setor').forEach(d=>d.classList.remove('ativo')); if(setorAtivo){ if(el) el.classList.add('ativo'); } montarPista(); render(); }
 function abrirPista(){ montarPista(); document.getElementById('pistaOverlay').classList.add('aberto'); }
 function fecharPista(){ document.getElementById('pistaOverlay').classList.remove('aberto'); }
 function fecharPistaEAplicar(){ fecharPista(); render(); }
-let histClique = JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
-let undoStack = [];
-function salvarSnapshot(){
-  undoStack.push(JSON.stringify({histClique:[...histClique], apostaAzul:[...apostaAzul], resultadosAzul:[...resultadosAzul], apostaDeCada:[...apostaDeCada]}));
-  if(undoStack.length>100) undoStack.shift();
-}
+let histClique=JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
+let undoStack=[];
+function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada]})); if(undoStack.length>100) undoStack.shift(); }
 function render(){
-  let crono=[...histClique];
-  let marcas=calcularMarcas(crono);
-  let esq = crono.map((n,i)=>({n,marca:marcas[i], idx:i})).reverse().slice(0,10);
-  document.getElementById('colEsq').innerHTML = esq.length ? esq.map((o,pi)=>`<div class="num ${cor(o.n)}" onclick="pick(${o.n})">${o.n}${o.marca}</div>`).join('') : '<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
-  let jogarBox = document.getElementById('jogarBox');
-  if
+let crono=[...histClique];let marcas=calcularMarcas(crono);
+let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
+document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
+let jogarBox=document.getElementById('jogarBox');
+if(histClique.length===0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">DIGITE<br>1º NÚMERO</div></div>'; }
+else if(apostaAzul.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR COLUNA</div><div class="jogar-col"><b>'+apostaAzul.join(' / ')+'</b></div></div>'; }
+else{ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">SEM<br>APOSTA (0)</div></div>'; }
+let grupos=agruparPorCol();let atual=apostaAzul.length===2?apostaAzul.join('/'):'';
+let histSep=document.getElementById('histSeparado');
+histSep.innerHTML=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
+let itens=(grupos[chave]||[]).slice(-5).reverse();
+let certos=(grupos[chave]||[]).filter(x=>x.r==='CERTO').length;let erros=(grupos[chave]||[]).filter(x=>x.r==='ERRO').length;
+let classe=(chave===atual)?' pisca-vermelho':'';
+let numsHtml=itens.length===0?'<div class="hist-col-vazio">--</div>':itens.map((o)=>{ let isUlt=o.idx===crono.length-1; let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':''; return '<div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>'; }).join('');
+return '<div class="hist-col'+classe+'"><div class="hist-col-titulo">'+titulo+' <span><b class="placar-verde">'+certos+'✓</b> <b class="placar-vermelho">'+erros+'✕</b></span></div><div class="hist-col-nums">'+numsHtml+'</div></div>'; }).join('');
+document.getElementById('histQtd').innerText=histClique.length+' números';
+let grid=document.getElementById('gridMesa');grid.innerHTML='';
+let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
+let colDasLinhas=[3,2,1];
+let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
+linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' azul-piscando':''); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t=document.createElement('div'); t.className='cell-mesa to1'; if(apostaAzul.includes(colDasLinhas[idxLinha])) t.classList.add('azul-piscando'); t.innerText='2 to 1'; grid.appendChild(t); });
+if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
+}
+function pick(n){ salvarSnapshot(); processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render(); }
+function removerUltimo(){
+if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaDeCada.pop(); apostaAzul=histClique.length>0?[...(MAPA_AZUL[histClique[histClique.length-1]]||[])]:[]; salvarAzul(); }
+else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; salvarAzul(); }
+localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; salvarAzul(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); render(); }
+render(); montarPista();
+</script>
+</body>
+</html>

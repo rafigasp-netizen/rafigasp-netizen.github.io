@@ -43,6 +43,7 @@ body{touch-action:pan-x pan-y}
 .top-num{width:32px;height:32px;min-width:32px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;position:relative}
 .top-num.red{background:#b50000}.top-num.black{background:#222}.top-num.green{background:#00a000}
 .top-num.ultimo{width:36px;height:36px;min-width:36px;font-size:15px;border-width:3px;border-color:#00E5FF}
+.top-num.vazio{background:transparent!important;border:2px dashed #555!important;color:#555}
 .top-marca{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000}
 .top-marca.certo{background:#00FF00;color:#000}
 .top-marca.erro{background:#FF0000;color:#fff}
@@ -247,12 +248,23 @@ histSep.innerHTML=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([
 let todos=grupos[chave]||[];
 let certos=todos.filter(x=>x.r==='CERTO').length;let erros=todos.filter(x=>x.r==='ERRO').length;
 let classe=(chave===atual)?' pisca-vermelho':'';
-let ultimos=todos.slice(-6);
 let pares=[];
-for(let i=0;i<ultimos.length;i+=2){ pares.push(ultimos.slice(i,i+2)); }
-pares=pares.reverse();
+for(let i=0;i<todos.length;i+=2){ pares.push(todos.slice(i,i+2)); }
+pares=pares.slice(-3).reverse();
 let numsHtml=pares.length===0?'<div class="hist-col-vazio">--</div>':pares.map((par)=>{
-return '<div class="par-num">'+par.map((o)=>{ let isUlt=o.idx===crono.length-1; let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':''; return '<div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>'; }).join('')+'</div>';
+let conteudo='';
+if(par.length===1){
+let o=par[0];let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+let isUlt=o.idx===crono.length-1;
+conteudo='<div class="top-num vazio"> </div><div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>';
+} else {
+let a=par[0],b=par[1];
+let mA=a.r==='CERTO'?'<span class="top-marca certo">✓</span>':a.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+let mB=b.r==='CERTO'?'<span class="top-marca certo">✓</span>':b.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
+let uA=a.idx===crono.length-1, uB=b.idx===crono.length-1;
+conteudo='<div class="top-num '+cor(b.n)+' '+(uB?'ultimo':'')+'">'+b.n+mB+'</div><div class="top-num '+cor(a.n)+' '+(uA?'ultimo':'')+'">'+a.n+mA+'</div>';
+}
+return '<div class="par-num">'+conteudo+'</div>';
 }).join('');
 return '<div class="hist-col'+classe+'"><div class="hist-col-titulo">'+titulo+' <span><b class="placar-verde">'+certos+'✓</b> <b class="placar-vermelho">'+erros+'✕</b></span></div><div class="hist-col-nums">'+numsHtml+'</div></div>'; }).join('');
 document.getElementById('histQtd').innerText=histClique.length+' números';

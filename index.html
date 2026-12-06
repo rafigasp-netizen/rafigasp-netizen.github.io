@@ -37,8 +37,9 @@ body{touch-action:pan-x pan-y}
 .hist-col-titulo span{color:#888;font-weight:400}
 .placar-verde{color:#00FF00;font-weight:900}
 .placar-vermelho{color:#FF0000;font-weight:900}
-.hist-col-nums{display:flex;gap:3px;padding:4px;overflow:hidden;flex-wrap:nowrap;align-items:center;justify-content:flex-start;min-height:38px}
+.hist-col-nums{display:flex;gap:4px;padding:4px;overflow:hidden;flex-wrap:nowrap;align-items:center;justify-content:flex-start;min-height:38px}
 .hist-col-vazio{font-size:10px;color:#666;text-align:center;width:100%}
+.par-num{display:flex;gap:2px;background:#222;border:1px solid #555;border-radius:20px;padding:2px;flex-shrink:0}
 .top-num{width:32px;height:32px;min-width:32px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;position:relative}
 .top-num.red{background:#b50000}.top-num.black{background:#222}.top-num.green{background:#00a000}
 .top-num.ultimo{width:36px;height:36px;min-width:36px;font-size:15px;border-width:3px;border-color:#00E5FF}
@@ -243,10 +244,16 @@ else{ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR<
 let grupos=agruparPorCol();let atual=apostaAzul.length===2?apostaAzul.join('/'):'';
 let histSep=document.getElementById('histSeparado');
 histSep.innerHTML=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
-let itens=(grupos[chave]||[]).slice(-5).reverse();
-let certos=(grupos[chave]||[]).filter(x=>x.r==='CERTO').length;let erros=(grupos[chave]||[]).filter(x=>x.r==='ERRO').length;
+let todos=grupos[chave]||[];
+let certos=todos.filter(x=>x.r==='CERTO').length;let erros=todos.filter(x=>x.r==='ERRO').length;
 let classe=(chave===atual)?' pisca-vermelho':'';
-let numsHtml=itens.length===0?'<div class="hist-col-vazio">--</div>':itens.map((o)=>{ let isUlt=o.idx===crono.length-1; let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':''; return '<div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>'; }).join('');
+let ultimos=todos.slice(-6);
+let pares=[];
+for(let i=0;i<ultimos.length;i+=2){ pares.push(ultimos.slice(i,i+2)); }
+pares=pares.reverse();
+let numsHtml=pares.length===0?'<div class="hist-col-vazio">--</div>':pares.map((par)=>{
+return '<div class="par-num">'+par.map((o)=>{ let isUlt=o.idx===crono.length-1; let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':''; return '<div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>'; }).join('')+'</div>';
+}).join('');
 return '<div class="hist-col'+classe+'"><div class="hist-col-titulo">'+titulo+' <span><b class="placar-verde">'+certos+'✓</b> <b class="placar-vermelho">'+erros+'✕</b></span></div><div class="hist-col-nums">'+numsHtml+'</div></div>'; }).join('');
 document.getElementById('histQtd').innerText=histClique.length+' números';
 let grid=document.getElementById('gridMesa');grid.innerHTML='';

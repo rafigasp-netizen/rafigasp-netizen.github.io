@@ -2,337 +2,219 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP PREMIUM - PAISAGEM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAFIGASP - Roleta Europeia</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
-html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
-body{touch-action:pan-x pan-y}
-#wrap{width:100%;height:100vh;height:100dvh;overflow:auto;-webkit-overflow-scrolling:touch}
-#app{width:100%;height:100%;min-height:100%;display:flex;flex-direction:column;padding:5px;gap:5px;transform-origin:top left;will-change:transform}
-.topo{display:flex;gap:5px;align-items:center;height:82px;flex-shrink:0}
-.zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
-.zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
-.quadrado-azul{flex:1;display:flex;gap:6px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 8px;align-items:stretch;justify-content:flex-start;overflow:hidden;cursor:pointer;flex-wrap:nowrap}
-.jogar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:118px;border-right:2px solid #00E5FF;padding-right:8px}
-.jogar-label{font-size:10px;font-weight:900;color:#00E5FF;letter-spacing:1px}
-.jogar-col{font-size:22px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
-.jogar-col b{color:#00E5FF;font-size:26px}
-.jogar-sem{font-size:12px;font-weight:900;color:#888;line-height:1.2;text-align:center}
-.jogar-espera{font-size:11px;font-weight:900;color:#FFAA00;line-height:1.2;text-align:center}
-.hist-separado{flex:1;display:flex;gap:6px;min-width:0}
-.hist-col{flex:1;display:flex;flex-direction:column;min-width:0;background:#0a0f1a;border:2px solid #333;border-radius:8px;overflow:hidden}
-.hist-col.pisca-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 16px #FF0000,0 0 24px #FF0000;animation:piscarVermelho 0.7s infinite}
-@keyframes piscarVermelho{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.02)}}
-.hist-col-titulo{font-size:10px;font-weight:900;text-align:center;padding:3px 2px;background:#1a1a1a;color:#00E5FF;white-space:nowrap}
-.hist-col-titulo span{color:#888;font-weight:400}
-.placar-verde{color:#00FF00;font-weight:900}
-.placar-vermelho{color:#FF0000;font-weight:900}
-.hist-col-nums{display:flex;gap:4px;padding:4px;overflow:hidden;flex-wrap:nowrap;align-items:center;justify-content:flex-start;min-height:38px}
-.hist-col-vazio{font-size:10px;color:#666;text-align:center;width:100%}
-.par-num{display:flex;gap:2px;background:#222;border:1px solid #555;border-radius:20px;padding:2px;flex-shrink:0}
-.top-num{width:32px;height:32px;min-width:32px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;position:relative}
-.top-num.red{background:#b50000}.top-num.black{background:#222}.top-num.green{background:#00a000}
-.top-num.ultimo{width:36px;height:36px;min-width:36px;font-size:15px;border-width:3px;border-color:#00E5FF}
-.top-num.vazio{background:transparent!important;border:2px dashed #555!important;color:#555}
-.top-marca{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000}
-.top-marca.certo{background:#00FF00;color:#000}
-.top-marca.erro{background:#FF0000;color:#fff}
-.btn-voltar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:8px 10px;border-radius:8px;font-weight:900;cursor:pointer;font-size:12px;white-space:nowrap;height:44px}
-.btn-mesa{background:#D4AF37;color:#000;border:0;padding:8px 8px;border-radius:8px;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;height:44px;line-height:1.2;text-align:center}
-.meio{flex:1;display:grid;grid-template-columns:68px 1fr;gap:6px;min-height:0;overflow:hidden}
-.col-esq{display:flex;flex-direction:column;gap:4px;min-height:0;overflow:hidden;height:100%}
-#colEsq{flex:1;display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto;overflow-x:hidden}
-#colEsq::-webkit-scrollbar{width:3px}
-#colEsq::-webkit-scrollbar-thumb{background:#D4AF37;border-radius:3px}
-.btn-remover{background:#111;border:1px solid #D4AF37;color:#D4AF37;padding:7px 4px;border-radius:8px;font-size:10px;text-align:center;font-weight:900;cursor:pointer;line-height:1.2;flex-shrink:0}
-.col-esq .num{border:1px solid #444;background:#111;padding:10px 0;text-align:center;font-weight:900;border-radius:6px;cursor:pointer;font-size:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;min-height:44px;position:relative}
-.col-esq .num.red{background:#6b0000}.col-esq .num.black{background:#222}.col-esq .num.green{background:#00a000}
-.marca{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:900;line-height:1}
-.marca.x{color:#FF0000}
-.marca.c{color:#00FF00}
-.btn-historico{background:#00E5FF;color:#000;border:0;padding:10px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px;line-height:1.2;box-shadow:0 0 10px rgba(0,229,255,0.4);flex-shrink:0;position:sticky;bottom:0;z-index:10;width:100%}
-.btn-historico small{display:block;font-size:9px;font-weight:700;margin-top:2px}
-.mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden}
-.grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0;overflow:hidden}
-.cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
-.cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
-.cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
-.cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
-@keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-#pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
-#pistaOverlay.aberto{display:flex}
-.pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
-.pista{width:min(96vw,860px);background:#fff;border:2px solid #ccc;border-radius:100px;padding:0;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.15)}
-.pista-top,.pista-bottom{display:grid;grid-template-columns:repeat(17,1fr)}
-.pista-meio{display:grid;grid-template-columns:52px 1fr 52px}
-.pista-num{height:46px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,0.3);position:relative;flex-direction:column;line-height:1}
-.pista-num.red{background:#D32F2F}.pista-num.black{background:#333}.pista-num.green{background:#2E7D32}
-.pista-num.selecionado{outline:3px solid #00E5FF;outline-offset:-3px;z-index:1}
-.pista-num.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.6);z-index:2;animation:piscarAzul 0.8s infinite}
-.pista-lado{display:flex;flex-direction:column}
-.pista-lado .pista-num{flex:1}
-.pista-centro{display:grid;grid-template-columns:1.2fr 1fr 1.2fr 0.9fr;border-top:1px solid #ddd;border-bottom:1px solid #ddd}
-.pista-setor{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:#666;font-weight:400;cursor:pointer;padding:8px 4px;line-height:1.2;border-right:1px solid #ddd;background:#fff}
-.pista-setor:last-child{border-right:0}
-.pista-setor.ativo{background:#FFF9C4;color:#000;font-weight:900}
-.pista-botoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.btn-pista{background:#333;color:#fff;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
-.btn-pista-dourado{background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
-#virar{display:none;position:fixed;inset:0;background:#0a0f1a;z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
-@media (orientation: portrait){ #virar{display:flex} }
-#historicoOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:400;align-items:center;justify-content:center;padding:10px}
-#historicoOverlay.aberto{display:flex}
-.hist-stat{width:min(96vw,900px);max-height:92vh;background:#1a1d24;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,0.6)}
-.hist-stat-top{position:relative;padding:14px 10px 0;text-align:center}
-.hist-stat-titulo{color:#fff;font-size:18px;font-weight:700;letter-spacing:0.5px}
-.hist-stat-fechar{position:absolute;right:12px;top:10px;color:#888;font-size:20px;cursor:pointer;font-weight:400}
-.hist-abas{display:flex;margin:12px 10px 0;border-bottom:1px solid #333}
-.hist-aba{flex:1;text-align:center;padding:10px 4px;color:#777;font-size:14px;cursor:pointer;font-weight:500}
-.hist-aba.ativo{color:#fff;font-weight:700;border-bottom:3px solid #C9A86A}
-.hist-grid{padding:16px 14px;overflow:auto;flex:1}
-.hist-vazio{color:#888;text-align:center;padding:30px 10px;font-size:14px;line-height:1.5}
-.hist-sep{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start}
-.hist-sep-bloco{border:2px solid #333;border-radius:10px;overflow:hidden;background:#111}
-.hist-sep-titulo{background:#222;padding:8px 10px;font-size:13px;font-weight:900;color:#00E5FF;text-align:center}
-.hist-sep-titulo span{color:#888;font-weight:400;font-size:11px;display:block;margin-top:2px}
-.hist-sep-nums{display:flex;flex-direction:column;gap:6px;padding:10px;align-items:center}
-.hist-sep-num{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative;flex-shrink:0}
-.hist-sep-num.red{background:#C62828}.hist-sep-num.black{background:#2b2e35}.hist-sep-num.green{background:#2E7D32}
-.hist-sep-num.vazio{background:transparent!important;border:2px dashed #555!important;color:#555}
-.hist-stat-rodape{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #333}
-.btn-hist-voltar{flex:1;background:#D4AF37;color:#000;border:0;padding:12px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
-.btn-hist-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:12px 14px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+  *{box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#0f0f0f;color:#fff;margin:0;padding:12px;padding-bottom:80px}
+  h1{text-align:center;color:#ffcc00;margin:5px 0;font-size:26px;letter-spacing:2px}
+  .sub{text-align:center;color:#aaa;font-size:12px;margin-bottom:10px}
+  .legenda{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;font-size:11px}
+  .legenda span{padding:5px 10px;border-radius:12px;font-weight:bold}
+  .l-amarelo{background:yellow;color:#000}
+  .l-laranja{background:orange;color:#000}
+  .l-azul{background:#00cfff;color:#000}
+  .board{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:480px;margin:0 auto}
+  .num{padding:14px 0;text-align:center;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;border:2px solid #333;background:#222;position:relative}
+  .num.vermelho{background:#c81e1e}
+  .num.preto{background:#111}
+  .num.verde{background:#0a7a42}
+  .num.marcado-amarelo{background:yellow !important;color:black !important;border-color:orange;transform:scale(1.08);z-index:2}
+  .num.vizinho-roda{background:orange !important;color:black !important;border-color:#ff8c00}
+  .num.vizinho-mesa{background:#00cfff !important;color:black !important;border-color:#0099cc}
+  .num.vizinho-ambos{background:#a0ff00 !important;color:black !important}
+  .mini{font-size:9px;display:block;font-weight:normal;line-height:1}
+  .controles{display:flex;gap:8px;justify-content:center;margin:15px 0;flex-wrap:wrap}
+  button{padding:10px 16px;border-radius:20px;border:none;font-weight:bold;cursor:pointer}
+  .btn-limpar{background:#ff4444;color:#fff}
+  .btn-hist{background:#ffcc00;color:#000}
+  .btn-copiar{background:#fff;color:#000}
+  #historico{background:#1a1a1a;padding:12px;border-radius:10px;min-height:50px;word-break:break-all;line-height:1.8}
+  .chip{display:inline-block;background:#333;padding:2px 8px;border-radius:12px;margin:2px;font-size:13px}
+  .chip:last-child{background:yellow;color:#000;font-weight:bold}
+  table{width:100%;border-collapse:collapse;background:#1a1a1a;border-radius:10px;overflow:hidden}
+  th,td{padding:8px;text-align:center;border-bottom:1px solid #333;font-size:14px}
+  th{background:#ffcc00;color:#000}
+  .card{background:#1a1a1a;padding:12px;border-radius:10px;margin-top:10px}
+  input{width:100%;padding:12px;border-radius:10px;border:1px solid #333;background:#222;color:#fff;font-size:16px;margin-top:8px}
+  .puxa-item{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #333}
+  .vizinhos-info{background:#1a1a1a;padding:12px;border-radius:10px;margin-top:12px;line-height:1.7;font-size:14px}
+  .footer{text-align:center;color:#666;font-size:11px;margin-top:20px}
 </style>
 </head>
 <body>
-<div id="virar"><span style="font-size:60px">🔄</span><b style="font-size:22px;color:#D4AF37">VIRE O CELULAR</b><p style="color:#aaa;font-size:13px">Esse modelo é em PAISAGEM.<br>Vire o celular deitado para usar igual a foto.</p><button onclick="document.getElementById('virar').style.display='none'" style="background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900">USAR ASSIM MESMO</button></div>
-<div id="wrap"><div id="app">
-<div class="topo">
-<div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
-<div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="histSeparado" class="hist-separado"></div></div>
-<button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU</button>
-<div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
-<button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
-<div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
+
+<h1>RAFIGASP</h1>
+<div class="sub">Clique = marca o número + 1 vizinho na RODA + 1 vizinho na MESA</div>
+
+<div class="legenda">
+  <span class="l-amarelo">AMARELO = Você clicou</span>
+  <span class="l-laranja">LARANJA = Vizinho RODA EUROPEIA</span>
+  <span class="l-azul">AZUL = Vizinho MESA</span>
 </div>
-<div class="meio">
-<div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO<small id="histQtd">0 números</small></button></div>
-<div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
+
+<div class="board" id="board"></div>
+
+<div class="controles">
+  <button class="btn-limpar" onclick="limparTudo()">LIMPAR TUDO</button>
+  <button class="btn-hist" onclick="limparAmarelo()">DESMARCAR</button>
+  <button class="btn-copiar" onclick="copiarHistorico()">COPIAR HISTÓRICO</button>
 </div>
-</div></div>
-<div class="zoomInfo" id="zoomInfo"></div>
-<div id="pistaOverlay">
-<div class="pista-titulo">European Roulette</div>
-<div class="pista">
-<div class="pista-top" id="pistaTop"></div>
-<div class="pista-meio">
-<div class="pista-lado" id="pistaEsq"></div>
-<div class="pista-centro">
-<div class="pista-setor" data-setor="serie58" onclick="clicarSetor('serie58',this)">SERIE 5/8</div>
-<div class="pista-setor" data-setor="orphelins" onclick="clicarSetor('orphelins',this)">ORPHELINS</div>
-<div class="pista-setor" data-setor="serie023" onclick="clicarSetor('serie023',this)">SERIE 0/2/3</div>
-<div class="pista-setor" data-setor="zero" onclick="clicarSetor('zero',this)">ZERO SPIEL</div>
+
+<div class="vizinhos-info" id="infoVizinhos">Clique em um número para ver os vizinhos dele.</div>
+
+<h2 style="color:#ffcc00;font-size:16px">📋 HISTÓRICO</h2>
+<div id="historico">Nenhum número ainda.</div>
+
+<h2 style="color:#ffcc00;font-size:16px">🔢 QUANTAS VEZES SAIU</h2>
+<table><thead><tr><th>Número</th><th>Vezes</th><th>%</th></tr></thead><tbody id="tabela"></tbody></table>
+
+<h2 style="color:#ffcc00;font-size:16px">🔥 QUEM MAIS PUXA</h2>
+<div class="card">
+  <input type="number" id="numeroPuxa" placeholder="Ex: 10, 15, 0..." min="0" max="36" oninput="mostrarPuxa()">
+  <div id="resultadoPuxa" style="margin-top:10px;color:#ccc">Digite um número para ver o que ele mais puxou.</div>
 </div>
-<div class="pista-lado" id="pistaDir"></div>
+
+<div class="card">
+  <h3 style="margin:0 0 8px 0;color:#ffcc00">Adicionar sequência de uma vez</h3>
+  <input type="text" id="seqInput" placeholder="Ex: 0,14,22,16,31,3,26...">
+  <button class="btn-hist" style="width:100%;margin-top:8px" onclick="adicionarSequencia()">ADICIONAR SEQUÊNCIA</button>
 </div>
-<div class="pista-bottom" id="pistaBottom"></div>
-</div>
-<div class="pista-botoes"><button class="btn-pista-dourado" onclick="fecharPistaEAplicar()">✅ USAR ESSE SETOR NA MESA</button><button class="btn-pista" onclick="fecharPista()">⬅ VOLTA</button></div>
-</div>
-<div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
-<div class="hist-stat">
-<div class="hist-stat-top"><div class="hist-stat-titulo">Statistics - Separado por Coluna</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
-<div class="hist-abas"><div class="hist-aba">Pie Chart</div><div class="hist-aba">Diagrams</div><div class="hist-aba ativo">Numbers</div></div>
-<div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
-<div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
-</div>
-</div>
+
+<div class="footer">RAFIGASP • Roleta Europeia • Salva sozinho</div>
+
 <script>
-function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
-function montarParesHTML(itens,classeNum){
-let pares=[];
-for(let i=0;i<itens.length;i+=2){ pares.push(itens.slice(i,i+2)); }
-pares=pares.reverse();
-if(pares.length===0) return '<span style="color:#666;font-size:12px">Nenhum número ainda</span>';
-return pares.map((par)=>{
-if(par.length===1){
-let o=par[0];let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-return '<div class="par-num"><div class="'+classeNum+' vazio"> </div><div class="'+classeNum+' '+cor(o.n)+'">'+o.n+marca+'</div></div>';
-} else {
-let a=par[0],b=par[1];
-let mA=a.r==='CERTO'?'<span class="top-marca certo">✓</span>':a.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-let mB=b.r==='CERTO'?'<span class="top-marca certo">✓</span>':b.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-return '<div class="par-num"><div class="'+classeNum+' '+cor(b.n)+'">'+b.n+mB+'</div><div class="'+classeNum+' '+cor(a.n)+'">'+a.n+mA+'</div></div>';
+// ORDEM OFICIAL DA RODA EUROPEIA - sentido horário
+const RODA_EUROPEIA = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const vermelhos = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+
+let historico = JSON.parse(localStorage.getItem('rafigasp_hist') || '[]');
+let amarelos = JSON.parse(localStorage.getItem('rafigasp_amarelos') || '[]');
+let ultimoClicado = amarelos.length ? amarelos[amarelos.length-1] : null;
+
+function salvar(){
+  localStorage.setItem('rafigasp_hist', JSON.stringify(historico));
+  localStorage.setItem('rafigasp_amarelos', JSON.stringify(amarelos));
 }
-}).join('');
+
+// 1 VIZINHO NA RODA EUROPEIA - 1 de cada lado
+function vizinhosRoda(n){
+  const idx = RODA_EUROPEIA.indexOf(n);
+  const ant = RODA_EUROPEIA[(idx - 1 + 37) % 37];
+  const prox = RODA_EUROPEIA[(idx + 1) % 37];
+  return [ant, prox];
 }
-function abrirHistorico(){
-let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
-if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; }
-else{
-let grupos=agruparPorCol();let html='<div class="hist-sep">';
-[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
-let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
-html+='<div class="hist-sep-bloco"><div class="hist-sep-titulo">'+titulo+' <span><b class="placar-verde">'+certos+' ✓</b> • <b class="placar-vermelho">'+erros+' ✕</b> • '+itens.length+' jogadas</span></div><div class="hist-sep-nums">';
-html+=montarParesHTML(itens,'hist-sep-num');
-html+='</div></div>'; });
-html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular'; }
-document.getElementById('historicoOverlay').classList.add('aberto'); }
-function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
-let zoomLevel=1;
-function aplicaZoom(){ let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); let i=document.getElementById('zoomInfo'); i.textContent='Zoom '+Math.round(zoomLevel*100)+'%'; i.style.display='block'; setTimeout(()=>i.style.display='none',1000); }
-function zoomMais(e){e&&e.stopPropagation();zoomLevel=Math.min(2.5,zoomLevel+0.15);aplicaZoom();}
-function zoomMenos(e){e&&e.stopPropagation();zoomLevel=Math.max(1,zoomLevel-0.15);aplicaZoom();}
-aplicaZoom();
-let pinchDist=0,pinchStart=1; let wrap=document.getElementById('wrap');
-wrap.addEventListener('touchstart',e=>{ if(e.touches.length===2){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; pinchDist=Math.sqrt(dx*dx+dy*dy); pinchStart=zoomLevel; } },{passive:true});
-wrap.addEventListener('touchmove',e=>{ if(e.touches.length===2&&pinchDist>0){ let dx=e.touches[0].clientX-e.touches[1].clientX, dy=e.touches[0].clientY-e.touches[1].clientY; let d=Math.sqrt(dx*dx+dy*dy); zoomLevel=Math.min(2.5,Math.max(1,pinchStart*(d/pinchDist))); let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); } },{passive:true});
-let lastTap=0; wrap.addEventListener('touchend',()=>{ let n=Date.now(); if(n-lastTap<350){ zoomLevel=1; aplicaZoom(); } lastTap=n; });
-const MAPA_LISTA={1:0,2:11,3:17,4:7,5:20,6:12,7:35,8:5,9:1,10:13,11:24,12:10,13:30,14:25,15:29,16:28,17:2,18:22,19:34,20:4,21:27,22:21,23:9,24:23,25:7};
-const MAPA_AZUL={0:[1,3],2:[1,2],4:[2,3],6:[2,3],8:[1,2],10:[2,3],12:[1,2],14:[1,2],16:[1,2],18:[1,2],20:[1,3],22:[1,3],24:[2,3],26:[2,3],28:[2,3],30:[1,3],32:[1,2],34:[2,3],36:[1,3]};
-const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
-const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
-const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
-function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1.includes(n)) return 1; if(COL3.includes(n)) return 3; return 0; }
-let modoLista=true;
-function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO':'MODO NORMAL'); render(); }
-function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
-let apostaAzul=JSON.parse(localStorage.getItem('apostaAzul')||'[]');
-let resultadosAzul=JSON.parse(localStorage.getItem('resultadosAzul')||'[]');
-let apostaDeCada=JSON.parse(localStorage.getItem('apostaDeCada')||'[]');
-// NOVO: PENDENTE + CONTADOR DE 2 ERROS
-let apostaPendente=JSON.parse(localStorage.getItem('apostaPendente')||'[]');
-let errosPendente=parseInt(localStorage.getItem('errosPendente')||'0');
-function salvarAzul(){ localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); }
-function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
-function ehColunaParaJogar(n){ if(apostaAzul.length===0) return false; let c=colunaDe(n); if(c===0) return false; return apostaAzul.includes(c); }
-// REGRA FINAL: SÓ PISCA DEPOIS DE 2 ERROS
-function processarAzul(n){
-let col=colunaDe(n);
-// 1) SE JÁ TEM APOSTA PISCANDO (ATIVA)
-if(apostaAzul.length>0){
-  let apostaAnterior=[...apostaAzul];
-  let resultado=(col!==0 && apostaAzul.includes(col))?'CERTO':'ERRO';
-  resultadosAzul.push(resultado);
-  apostaDeCada.push(apostaAnterior.join('/'));
-  if(resultado==='CERTO'){ apostaAzul=[]; apostaPendente=[]; errosPendente=0; }
-  else { apostaAzul=[...apostaAnterior]; }
-  salvarAzul(); return resultado;
+
+// 1 VIZINHO NA MESA - 1 de cada lado: esquerda, direita, cima, baixo
+function vizinhosMesa(n){
+  if(n===0) return [1,2,3]; // 0 é especial, fica vizinho dos primeiros da mesa
+  let v = [];
+  if(n-1>=1) v.push(n-1);
+  if(n+1<=36) v.push(n+1);
+  if(n-3>=1) v.push(n-3);
+  if(n+3<=36) v.push(n+3);
+  return v;
 }
-// 2) SE TEM PENDENTE MAS AINDA NÃO PISCOU (ESPERANDO 2 ERROS)
-if(apostaPendente.length>0){
-  // Se acertar antes dos 2 erros, cancela o pendente e espera próximo par
-  if(col!==0 && apostaPendente.includes(col)){
-    resultadosAzul.push(''); // não conta como acerto, era só espera
-    apostaDeCada.push('');
-    apostaPendente=[]; errosPendente=0;
-    salvarAzul(); return '';
-  } else {
-    // Errou -> conta 1 erro
-    errosPendente++;
-    resultadosAzul.push('ERRO');
-    apostaDeCada.push(apostaPendente.join('/'));
-    if(errosPendente>=2){
-      // ATINGIU 2 ERROS -> AGORA SIM COMEÇA A PISCAR
-      apostaAzul=[...apostaPendente];
-      apostaPendente=[]; errosPendente=0;
+
+function criarBoard(){
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  // Calcula todos os vizinhos do último clicado
+  let setRoda = new Set();
+  let setMesa = new Set();
+  if(ultimoClicado!==null){
+    vizinhosRoda(ultimoClicado).forEach(x=>setRoda.add(x));
+    vizinhosMesa(ultimoClicado).forEach(x=>setMesa.add(x));
+  }
+
+  for(let n=0;n<=36;n++){
+    const d = document.createElement('div');
+    d.className = 'num ' + (n===0 ? 'verde' : vermelhos.includes(n) ? 'vermelho' : 'preto');
+    let label = '';
+    if(amarelos.includes(n)){
+      d.classList.add('marcado-amarelo');
+      label = '<span class="mini">VOCÊ</span>';
+    } else if(setRoda.has(n) && setMesa.has(n)){
+      d.classList.add('vizinho-ambos');
+      label = '<span class="mini">RODA + MESA</span>';
+    } else if(setRoda.has(n)){
+      d.classList.add('vizinho-roda');
+      label = '<span class="mini">VIZ. RODA</span>';
+    } else if(setMesa.has(n)){
+      d.classList.add('vizinho-mesa');
+      label = '<span class="mini">VIZ. MESA</span>';
     }
-    salvarAzul(); return 'ERRO';
+    d.innerHTML = n + label;
+    d.onclick = () => {
+      if(amarelos.includes(n)){
+        amarelos = amarelos.filter(x=>x!==n);
+        ultimoClicado = amarelos.length ? amarelos[amarelos.length-1] : null;
+      } else {
+        amarelos.push(n);
+        ultimoClicado = n;
+        historico.push(n);
+      }
+      salvar(); criarBoard(); atualizar(); atualizarInfoVizinhos();
+    };
+    board.appendChild(d);
   }
 }
-// 3) NÃO TEM NADA -> ESSE NÚMERO TENTA COMEÇAR UM PENDENTE
-if(MAPA_AZUL[n]){
-  apostaPendente=[...MAPA_AZUL[n]];
-  errosPendente=0;
-  resultadosAzul.push('');
-  apostaDeCada.push('');
-} else {
-  resultadosAzul.push('');
-  apostaDeCada.push('');
+
+function atualizarInfoVizinhos(){
+  const div = document.getElementById('infoVizinhos');
+  if(ultimoClicado===null){ div.innerHTML='Clique em um número para ver os vizinhos dele.'; return; }
+  const roda = vizinhosRoda(ultimoClicado);
+  const mesa = vizinhosMesa(ultimoClicado);
+  div.innerHTML = `<b style="color:yellow;font-size:18px">Número ${ultimoClicado}</b><br>
+  🟠 <b>Vizinhos na RODA EUROPEIA (1 de cada lado):</b> <b style="color:orange">${roda.join(' • ')}</b> - Na roda, o ${ultimoClicado} está entre o ${roda[0]} e o ${roda[1]}<br>
+  🔵 <b>Vizinhos na MESA (1 de cada lado):</b> <b style="color:#00cfff">${mesa.join(' • ')}</b>`;
 }
-salvarAzul(); return '';
+
+function atualizar(){
+  const hDiv = document.getElementById('historico');
+  hDiv.innerHTML = historico.length===0 ? 'Nenhum número ainda.' : historico.map(x=>`<span class="chip">${x}</span>`).join('') + `<div style="margin-top:8px;color:#aaa;font-size:12px">Total: ${historico.length} • Último: <b style="color:yellow">${historico[historico.length-1]}</b></div>`;
+  const cont = {};
+  historico.forEach(n=> cont[n]=(cont[n]||0)+1);
+  const tbody = document.getElementById('tabela');
+  let linhas='';
+  for(let n=0;n<=36;n++){
+    const q = cont[n]||0;
+    if(q>0){
+      const pct = ((q/historico.length)*100).toFixed(1);
+      linhas += `<tr><td><b>${n}</b></td><td>${q}x</td><td>${pct}%</td></tr>`;
+    }
+  }
+  tbody.innerHTML = linhas || '<tr><td colspan="3">Sem dados</td></tr>';
+  mostrarPuxa();
 }
-function agruparPorCol(){
-let g={'1/2':[],'1/3':[],'2/3':[]};
-histClique.forEach((n,i)=>{ let chave=apostaDeCada[i]||''; if(!chave) return; if(!g[chave]) g[chave]=[]; g[chave].push({n,r:resultadosAzul[i]||'',idx:i}); });
-return g; }
-const REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
-const PISTA_TOP=[5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3];
-const PISTA_BOTTOM=[8,30,11,36,13,27,6,34,17,25,2,21,4,19,15];
-const PISTA_ESQ=[10,23];
-const PISTA_DIR=[26];
-const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
-let setorAtivo=null;
-function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-function criarPistaNum(n){ let d=document.createElement('div'); d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(ehColunaParaJogar(n)?' azul-piscando':''); d.onclick=()=>{ pick(n); }; d.innerHTML='<span>'+n+'</span>'; return d; }
-function montarPista(){
-let top=document.getElementById('pistaTop');top.innerHTML='';PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n)));
-let bot=document.getElementById('pistaBottom');bot.innerHTML='';PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n)));
-let esq=document.getElementById('pistaEsq');esq.innerHTML='';PISTA_ESQ.forEach(n=>esq.appendChild(criarPistaNum(n)));
-let dir=document.getElementById('pistaDir');dir.innerHTML='';PISTA_DIR.forEach(n=>dir.appendChild(criarPistaNum(n)));
-if(setorAtivo){ document.querySelectorAll('.pista-setor').forEach(el=>{ if(el.dataset.setor===setorAtivo) el.classList.add('ativo'); }); } }
-function clicarSetor(setor,el){ setorAtivo=setorAtivo===setor?null:setor; document.querySelectorAll('.pista-setor').forEach(d=>d.classList.remove('ativo')); if(setorAtivo){ if(el) el.classList.add('ativo'); } montarPista(); render(); }
-function abrirPista(){ montarPista(); document.getElementById('pistaOverlay').classList.add('aberto'); }
-function fecharPista(){ document.getElementById('pistaOverlay').classList.remove('aberto'); }
-function fecharPistaEAplicar(){ fecharPista(); render(); }
-let histClique=JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
-let undoStack=[];
-function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente})); if(undoStack.length>100) undoStack.shift(); }
-function render(){
-let crono=[...histClique];let marcas=calcularMarcas(crono);
-let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
-document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
-let jogarBox=document.getElementById('jogarBox');
-if(histClique.length===0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">DIGITE<br>1º NÚMERO</div></div>'; }
-else if(apostaAzul.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR COLUNA</div><div class="jogar-col"><b>'+apostaAzul.join(' / ')+'</b></div></div>'; }
-else if(apostaPendente.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">ESPERANDO</div><div class="jogar-espera">COL '+apostaPendente.join('/')+'<br>ERROS: '+errosPendente+'/2</div></div>'; }
-else{ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">SEM<br>APOSTA<br>ESPERA PRÓXIMO</div></div>'; }
-let grupos=agruparPorCol();let atual=apostaAzul.length===2?apostaAzul.join('/'):(apostaPendente.length===2?apostaPendente.join('/'):'' );
-let histSep=document.getElementById('histSeparado');
-histSep.innerHTML=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
-let todos=grupos[chave]||[];
-let certos=todos.filter(x=>x.r==='CERTO').length;let erros=todos.filter(x=>x.r==='ERRO').length;
-// só pisca vermelho quando já está ATIVO (depois dos 2 erros), não no pendente
-let classe=(chave===apostaAzul.join('/'))?' pisca-vermelho':'';
-let pares=[];
-for(let i=0;i<todos.length;i+=2){ pares.push(todos.slice(i,i+2)); }
-pares=pares.slice(-3).reverse();
-let numsHtml=pares.length===0?'<div class="hist-col-vazio">--</div>':pares.map((par)=>{
-let conteudo='';
-if(par.length===1){
-let o=par[0];let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-let isUlt=o.idx===crono.length-1;
-conteudo='<div class="top-num vazio"> </div><div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>';
-} else {
-let a=par[0],b=par[1];
-let mA=a.r==='CERTO'?'<span class="top-marca certo">✓</span>':a.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-let mB=b.r==='CERTO'?'<span class="top-marca certo">✓</span>':b.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-let uA=a.idx===crono.length-1, uB=b.idx===crono.length-1;
-conteudo='<div class="top-num '+cor(b.n)+' '+(uB?'ultimo':'')+'">'+b.n+mB+'</div><div class="top-num '+cor(a.n)+' '+(uA?'ultimo':'')+'">'+a.n+mA+'</div>';
+
+function mostrarPuxa(){
+  const alvo = document.getElementById('numeroPuxa').value;
+  const div = document.getElementById('resultadoPuxa');
+  if(alvo==='' || historico.length<2){ div.innerHTML='Digite um número para ver o que ele mais puxou.'; return; }
+  const prox = {};
+  for(let i=0;i<historico.length-1;i++){
+    if(historico[i]==Number(alvo)){ const p=historico[i+1]; prox[p]=(prox[p]||0)+1; }
+  }
+  const ordenado = Object.entries(prox).sort((a,b)=>b[1]-a[1]);
+  if(ordenado.length===0){ div.innerHTML=`O ${alvo} ainda não puxou ninguém.`; return; }
+  div.innerHTML = `<b style="color:yellow">${alvo} puxa:</b><br>` + ordenado.map(([num,q])=>`<div class="puxa-item"><span>Depois do ${alvo} vem <b>${num}</b></span><span><b>${q}x</b></span></div>`).join('');
 }
-return '<div class="par-num">'+conteudo+'</div>';
-}).join('');
-return '<div class="hist-col'+classe+'"><div class="hist-col-titulo">'+titulo+' <span><b class="placar-verde">'+certos+'✓</b> <b class="placar-vermelho">'+erros+'✕</b></span></div><div class="hist-col-nums">'+numsHtml+'</div></div>'; }).join('');
-document.getElementById('histQtd').innerText=histClique.length+' números';
-let grid=document.getElementById('gridMesa');grid.innerHTML='';
-let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
-let colDasLinhas=[3,2,1];
-let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
-linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' azul-piscando':''); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t=document.createElement('div'); t.className='cell-mesa to1'; if(apostaAzul.includes(colDasLinhas[idxLinha])) t.classList.add('azul-piscando'); t.innerText='2 to 1'; grid.appendChild(t); });
-if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
+
+function limparTudo(){ if(confirm('Limpar tudo?')){ historico=[]; amarelos=[]; ultimoClicado=null; salvar(); criarBoard(); atualizar(); atualizarInfoVizinhos(); } }
+function limparAmarelo(){ amarelos=[]; ultimoClicado=null; salvar(); criarBoard(); atualizarInfoVizinhos(); }
+function copiarHistorico(){ navigator.clipboard.writeText(historico.join(', ')); alert('Copiado: '+historico.join(', ')); }
+function adicionarSequencia(){
+  const val = document.getElementById('seqInput').value;
+  if(!val) return;
+  const nums = val.split(/[,;\s]+/).map(x=>parseInt(x)).filter(x=>!isNaN(x)&&x>=0&&x<=36);
+  historico = historico.concat(nums);
+  if(nums.length) ultimoClicado = nums[nums.length-1];
+  salvar(); criarBoard(); atualizar(); atualizarInfoVizinhos();
+  document.getElementById('seqInput').value='';
 }
-function pick(n){ salvarSnapshot(); processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render(); }
-function removerUltimo(){
-if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaDeCada.pop(); apostaAzul=[]; apostaPendente=[]; errosPendente=0; salvarAzul(); }
-else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; apostaPendente=[...(s.apostaPendente||[])]; errosPendente=s.errosPendente||0; salvarAzul(); }
-localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render(); }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; apostaPendente=[]; errosPendente=0; salvarAzul(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); render(); }
-render(); montarPista();
+
+criarBoard(); atualizar(); atualizarInfoVizinhos();
 </script>
 </body>
 </html>

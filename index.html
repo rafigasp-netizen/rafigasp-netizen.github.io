@@ -64,13 +64,11 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-/* === NOVO: AMARELO CONGELADO + VIZINHOS - SEM MUDAR O MODELO === */
+/* === SÓ AMARELO FIXO - SEM AZUL - LARANJA VIROU AMARELO === */
 .cell-mesa.marcado-amarelo{background:yellow !important;color:#000 !important;border:3px solid orange !important;z-index:3}
-.cell-mesa.vizinho-roda{background:orange !important;color:#000 !important;border:3px solid #ff8c00 !important}
-.cell-mesa.vizinho-mesa{background:#00cfff !important;color:#000 !important;border:3px solid #0099cc !important}
+.cell-mesa.vizinho-roda{background:yellow !important;color:#000 !important;border:3px solid orange !important}
 .pista-num.marcado-amarelo{background:yellow !important;color:#000 !important;outline:3px solid orange !important}
-.pista-num.vizinho-roda{background:orange !important;color:#000 !important}
-.pista-num.vizinho-mesa{background:#00cfff !important;color:#000 !important}
+.pista-num.vizinho-roda{background:yellow !important;color:#000 !important}
 .col-esq .num.marcado-amarelo{background:yellow !important;color:#000 !important;border:2px solid orange !important}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
@@ -269,20 +267,14 @@ const PISTA_DIR=[26];
 const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
 let setorAtivo=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// === NOVO: AMARELO CONGELADO + VIZINHOS ===
+// === SÓ AMARELO FIXO - SEM AZUL ===
 const RODA_EUROPEIA = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 let amarelosCongelados = JSON.parse(localStorage.getItem('amarelosCongelados')||'[]');
 let ultimoCongelado = amarelosCongelados.length ? amarelosCongelados[amarelosCongelados.length-1] : null;
 function salvarAmarelo(){ localStorage.setItem('amarelosCongelados', JSON.stringify(amarelosCongelados)); }
 function vizinhosRoda(n){ const idx=RODA_EUROPEIA.indexOf(n); return [RODA_EUROPEIA[(idx-1+37)%37], RODA_EUROPEIA[(idx+1)%37]]; }
-function vizinhosMesa(n){ if(n===0) return [1,2,3]; let v=[]; if(n-1>=1) v.push(n-1); if(n+1<=36) v.push(n+1); if(n-3>=1) v.push(n-3); if(n+3<=36) v.push(n+3); return v; }
 function classeAmareloVizinho(n){
   if(amarelosCongelados.includes(n)) return ' marcado-amarelo';
-  if(ultimoCongelado===null) return '';
-  let roda = vizinhosRoda(ultimoCongelado);
-  let mesa = vizinhosMesa(ultimoCongelado);
-  if(roda.includes(n)) return ' vizinho-roda';
-  if(mesa.includes(n)) return ' vizinho-mesa';
   return '';
 }
 function criarPistaNum(n){ let d=document.createElement('div'); d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(ehColunaParaJogar(n)?' azul-piscando':'')+classeAmareloVizinho(n); d.onclick=()=>{ pick(n); }; d.innerHTML='<span>'+n+'</span>'; return d; }
@@ -343,8 +335,9 @@ if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarP
 }
 function pick(n){
   salvarSnapshot();
-  // CONGELADO: marca amarelo e NÃO desmarca mais, só LIMPAR tira
-  if(!amarelosCongelados.includes(n)){ amarelosCongelados.push(n); salvarAmarelo(); }
+  // SÓ AMARELO FIXO: clicado + 2 vizinhos da RODA viram amarelo e ficam travados. SEM AZUL.
+  let paraMarcar = [n, ...vizinhosRoda(n)];
+  paraMarcar.forEach(x=>{ if(!amarelosCongelados.includes(x)) amarelosCongelados.push(x); });
   ultimoCongelado = n;
   salvarAmarelo();
   processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render();

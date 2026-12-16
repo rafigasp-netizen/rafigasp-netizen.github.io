@@ -65,7 +65,7 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-/* === LARANJA TRAVADO - NUNCA SOME ATÉ ACERTAR - AMARELO ESCONDIDO === */
+/* === LARANJA TRAVADO - ACERTOU APAGA SÓ ELE, OUTROS CONTINUAM === */
 .cell-mesa.laranja-fixo{background:#FF8C00 !important;color:#000 !important;border:3px solid #FF4500 !important;z-index:4;box-shadow:0 0 14px #FF8C00}
 .pista-num.laranja-fixo{background:#FF8C00 !important;color:#000 !important;outline:3px solid #FF4500 !important;z-index:4}
 .col-esq .num.laranja-fixo{background:#FF8C00 !important;color:#000 !important;border:2px solid #FF4500 !important}
@@ -266,7 +266,7 @@ const PISTA_DIR=[26];
 const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
 let setorAtivo=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// === LARANJA TRAVADO V2 - CHAVES NOVAS PRA NÃO PEGAR DADO VELHO ===
+// === LARANJA TRAVADO - ACERTOU APAGA SÓ ELE ===
 const RODA_SEM_ZERO = [32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 let amarelosCongelados = JSON.parse(localStorage.getItem('amarelosCongelados_V2')||'[]');
 let laranjasFixos = JSON.parse(localStorage.getItem('laranjasFixos_V2')||'[]');
@@ -352,20 +352,19 @@ if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarP
 }
 function pick(n){
   salvarSnapshot();
-  // ACERTOU LARANJA -> ZERA TUDO
+  // ACERTOU LARANJA -> APAGA SÓ ELE, OS OUTROS CONTINUAM FIXOS
   if(laranjasFixos.includes(n)){
-    amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=null;
+    laranjasFixos = laranjasFixos.filter(x=>x!==n);
     salvarAmarelo();
     processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render();
     return;
   }
-  // NÃO ACERTOU -> ACUMULA, LARANJA NUNCA É APAGADO
+  // NÃO ACERTOU -> ACUMULA LARANJA, NUNCA APAGA OS ANTIGOS
   if(n!==0){
     let paraMarcar = vizinhosRoda(n);
     paraMarcar.forEach(x=>{ if(!amarelosCongelados.includes(x)) amarelosCongelados.push(x); });
     let resto = restoRoda(n);
     resto.forEach(x=>{ if(!laranjasFixos.includes(x)) laranjasFixos.push(x); });
-    // NÃO tira laranja que virou amarelo - laranja fica travado
   }
   ultimoCongelado = n;
   salvarAmarelo();

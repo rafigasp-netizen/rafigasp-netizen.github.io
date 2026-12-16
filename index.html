@@ -64,12 +64,15 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-/* === SÓ AMARELO FIXO - 8 DE CADA LADO - SEM O ZERO - LINHA RETA === */
+/* === AMARELO FIXO + AZUL FIXO = RESTO QUE NÃO É AMARELO - ZERA QUANDO ACERTA AZUL === */
 .cell-mesa.marcado-amarelo{background:yellow !important;color:#000 !important;border:3px solid orange !important;z-index:3}
 .cell-mesa.vizinho-roda{background:yellow !important;color:#000 !important;border:3px solid orange !important}
+.cell-mesa.azul-fixo{background:#00E5FF !important;color:#000 !important;border:3px solid #0055FF !important;z-index:3;box-shadow:0 0 12px #00E5FF}
 .pista-num.marcado-amarelo{background:yellow !important;color:#000 !important;outline:3px solid orange !important}
 .pista-num.vizinho-roda{background:yellow !important;color:#000 !important}
+.pista-num.azul-fixo{background:#00E5FF !important;color:#000 !important;outline:3px solid #0055FF !important}
 .col-esq .num.marcado-amarelo{background:yellow !important;color:#000 !important;border:2px solid orange !important}
+.col-esq .num.azul-fixo{background:#00E5FF !important;color:#000 !important;border:2px solid #0055FF !important}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
 .pista-titulo{color:#333;font-weight:900;font-size:24px;text-align:center}
@@ -267,11 +270,12 @@ const PISTA_DIR=[26];
 const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
 let setorAtivo=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// === SÓ AMARELO FIXO - 8 DE CADA LADO - SEM O ZERO - LINHA RETA ===
+// === AMARELO FIXO + AZUL FIXO = O QUE SOBROU - ZERA QUANDO ACERTA AZUL ===
 const RODA_SEM_ZERO = [32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 let amarelosCongelados = JSON.parse(localStorage.getItem('amarelosCongelados')||'[]');
+let azuisFixos = JSON.parse(localStorage.getItem('azuisFixos')||'[]');
 let ultimoCongelado = amarelosCongelados.length ? amarelosCongelados[amarelosCongelados.length-1] : null;
-function salvarAmarelo(){ localStorage.setItem('amarelosCongelados', JSON.stringify(amarelosCongelados)); }
+function salvarAmarelo(){ localStorage.setItem('amarelosCongelados', JSON.stringify(amarelosCongelados)); localStorage.setItem('azuisFixos', JSON.stringify(azuisFixos)); }
 function vizinhosRoda(n){
   if(n===0) return [0];
   const idx=RODA_SEM_ZERO.indexOf(n);
@@ -284,9 +288,14 @@ function vizinhosRoda(n){
 }
 function classeAmareloVizinho(n){
   if(amarelosCongelados.includes(n)) return ' marcado-amarelo';
+  if(azuisFixos.includes(n)) return ' azul-fixo';
   return '';
 }
-function criarPistaNum(n){ let d=document.createElement('div'); d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+(ehColunaParaJogar(n)?' azul-piscando':'')+classeAmareloVizinho(n); d.onclick=()=>{ pick(n); }; d.innerHTML='<span>'+n+'</span>'; return d; }
+function classeAzulFixo(n){
+  if(azuisFixos.includes(n)) return ' azul-fixo';
+  return '';
+}
+function criarPistaNum(n){ let d=document.createElement('div'); d.className='pista-num '+cor(n)+(setorAtivo && SETORES[setorAtivo].nums.includes(n)?' selecionado':'')+classeAmareloVizinho(n); d.onclick=()=>{ pick(n); }; d.innerHTML='<span>'+n+'</span>'; return d; }
 function montarPista(){
 let top=document.getElementById('pistaTop');top.innerHTML='';PISTA_TOP.forEach(n=>top.appendChild(criarPistaNum(n)));
 let bot=document.getElementById('pistaBottom');bot.innerHTML='';PISTA_BOTTOM.forEach(n=>bot.appendChild(criarPistaNum(n)));
@@ -299,13 +308,14 @@ function fecharPista(){ document.getElementById('pistaOverlay').classList.remove
 function fecharPistaEAplicar(){ fecharPista(); render(); }
 let histClique=JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
 let undoStack=[];
-function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,amarelosCongelados:[...amarelosCongelados],ultimoCongelado})); if(undoStack.length>100) undoStack.shift(); }
+function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,amarelosCongelados:[...amarelosCongelados],azuisFixos:[...azuisFixos],ultimoCongelado})); if(undoStack.length>100) undoStack.shift(); }
 function render(){
 let crono=[...histClique];let marcas=calcularMarcas(crono);
 let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
 document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+classeAmareloVizinho(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
 let jogarBox=document.getElementById('jogarBox');
 if(histClique.length===0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">DIGITE<br>1º NÚMERO</div></div>'; }
+else if(azuisFixos.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR AZUL</div><div class="jogar-col"><b>'+azuisFixos.join(' - ')+'</b></div></div>'; }
 else if(apostaAzul.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR COLUNA</div><div class="jogar-col"><b>'+apostaAzul.join(' / ')+'</b></div></div>'; }
 else if(apostaPendente.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">ESPERANDO</div><div class="jogar-espera">COL '+apostaPendente.join('/')+'<br>ERROS: '+errosPendente+'/2</div></div>'; }
 else{ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">SEM<br>APOSTA<br>ESPERA PRÓXIMO</div></div>'; }
@@ -339,23 +349,40 @@ let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
 let colDasLinhas=[3,2,1];
 let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero'+classeAmareloVizinho(0);zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
-linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' azul-piscando':'')+classeAmareloVizinho(n); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t=document.createElement('div'); t.className='cell-mesa to1'; if(apostaAzul.includes(colDasLinhas[idxLinha])) t.classList.add('azul-piscando'); t.innerText='2 to 1'; grid.appendChild(t); });
+linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+classeAmareloVizinho(n); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t=document.createElement('div'); t.className='cell-mesa to1'; t.innerText='2 to 1'; grid.appendChild(t); });
 if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
 }
 function pick(n){
   salvarSnapshot();
-  // CORRIGIDO: SEM O ZERO - 8 de cada lado - número + oposto - linha reta no centro
+  // SE JÁ TEM CICLO: se acertou AZUL, ZERA TUDO e começa de novo. Se não acertou, mantém amarelo+azul fixos.
+  if(azuisFixos.length>0){
+    if(azuisFixos.includes(n)){
+      amarelosCongelados=[]; azuisFixos=[]; ultimoCongelado=null;
+      salvarAmarelo();
+      processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render();
+      return;
+    } else {
+      // Não acertou azul, só registra o número, não muda amarelo/azul
+      processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render();
+      return;
+    }
+  }
+  // SEM CICLO: cria novo ciclo - amarelo = número + 8 de cada lado + oposto + 8 de cada lado
+  // Azul = o que sobrou (1 a 36 que não é amarelo)
   let paraMarcar = vizinhosRoda(n);
   paraMarcar.forEach(x=>{ if(!amarelosCongelados.includes(x)) amarelosCongelados.push(x); });
+  // Azul = resto
+  azuisFixos=[];
+  for(let i=1;i<=36;i++){ if(!amarelosCongelados.includes(i)) azuisFixos.push(i); }
   ultimoCongelado = n;
   salvarAmarelo();
   processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render();
 }
 function removerUltimo(){
 if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaDeCada.pop(); apostaAzul=[]; apostaPendente=[]; errosPendente=0; salvarAzul(); }
-else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; apostaPendente=[...(s.apostaPendente||[])]; errosPendente=s.errosPendente||0; amarelosCongelados=[...(s.amarelosCongelados||[])]; ultimoCongelado=s.ultimoCongelado; salvarAzul(); salvarAmarelo(); }
+else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; apostaPendente=[...(s.apostaPendente||[])]; errosPendente=s.errosPendente||0; amarelosCongelados=[...(s.amarelosCongelados||[])]; azuisFixos=[...(s.azuisFixos||[])]; ultimoCongelado=s.ultimoCongelado; salvarAzul(); salvarAmarelo(); }
 localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render(); }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; apostaPendente=[]; errosPendente=0; amarelosCongelados=[]; ultimoCongelado=null; salvarAzul(); salvarAmarelo(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; apostaPendente=[]; errosPendente=0; amarelosCongelados=[]; azuisFixos=[]; ultimoCongelado=null; salvarAzul(); salvarAmarelo(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); render(); }
 render(); montarPista();
 </script>
 </body>

@@ -64,7 +64,7 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-/* === SÓ AMARELO FIXO - 5 DE CADA LADO - SEM AZUL === */
+/* === SÓ AMARELO FIXO - 15 DE CADA LADO - SEM AZUL === */
 .cell-mesa.marcado-amarelo{background:yellow !important;color:#000 !important;border:3px solid orange !important;z-index:3}
 .cell-mesa.vizinho-roda{background:yellow !important;color:#000 !important;border:3px solid orange !important}
 .pista-num.marcado-amarelo{background:yellow !important;color:#000 !important;outline:3px solid orange !important}
@@ -267,12 +267,12 @@ const PISTA_DIR=[26];
 const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
 let setorAtivo=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// === SÓ AMARELO FIXO - 5 DE CADA LADO - SEM AZUL ===
+// === SÓ AMARELO FIXO - 15 DE CADA LADO - SEM AZUL ===
 const RODA_EUROPEIA = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 let amarelosCongelados = JSON.parse(localStorage.getItem('amarelosCongelados')||'[]');
 let ultimoCongelado = amarelosCongelados.length ? amarelosCongelados[amarelosCongelados.length-1] : null;
 function salvarAmarelo(){ localStorage.setItem('amarelosCongelados', JSON.stringify(amarelosCongelados)); }
-function vizinhosRoda(n){ const idx=RODA_EUROPEIA.indexOf(n); return [RODA_EUROPEIA[(idx-5+37)%37], RODA_EUROPEIA[(idx-4+37)%37], RODA_EUROPEIA[(idx-3+37)%37], RODA_EUROPEIA[(idx-2+37)%37], RODA_EUROPEIA[(idx-1+37)%37], RODA_EUROPEIA[(idx+1)%37], RODA_EUROPEIA[(idx+2)%37], RODA_EUROPEIA[(idx+3)%37], RODA_EUROPEIA[(idx+4)%37], RODA_EUROPEIA[(idx+5)%37]]; }
+function vizinhosRoda(n){ const idx=RODA_EUROPEIA.indexOf(n); let v=[]; for(let i=1;i<=15;i++){ v.push(RODA_EUROPEIA[(idx-i+37*2)%37]); } for(let i=1;i<=15;i++){ v.push(RODA_EUROPEIA[(idx+i)%37]); } return v; }
 function classeAmareloVizinho(n){
   if(amarelosCongelados.includes(n)) return ' marcado-amarelo';
   return '';
@@ -335,7 +335,7 @@ if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarP
 }
 function pick(n){
   salvarSnapshot();
-  // SÓ AMARELO FIXO: clicado + 5 de cada lado na RODA = 10 vizinhos, todos travados. SEM AZUL.
+  // SÓ AMARELO FIXO: clicado + 15 de cada lado na RODA = 30 vizinhos, todos travados. SEM AZUL.
   let paraMarcar = [n, ...vizinhosRoda(n)];
   paraMarcar.forEach(x=>{ if(!amarelosCongelados.includes(x)) amarelosCongelados.push(x); });
   ultimoCongelado = n;

@@ -65,14 +65,14 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-/* === AMARELO FIXO + LARANJA FIXO ACUMULA - COLUNA AZUL PISCA NORMAL === */
-.cell-mesa.marcado-amarelo{background:yellow !important;color:#000 !important;border:3px solid orange !important;z-index:3}
-.cell-mesa.vizinho-roda{background:yellow !important;color:#000 !important;border:3px solid orange !important}
+/* === AMARELO ESCONDIDO - SÓ CALCULA POR DENTRO - SÓ LARANJA APARECE === */
+.cell-mesa.marcado-amarelo{background:inherit !important;color:inherit !important;border:1px solid #222 !important;box-shadow:none !important}
+.cell-mesa.vizinho-roda{background:inherit !important}
 .cell-mesa.laranja-fixo{background:#FF8C00 !important;color:#000 !important;border:3px solid #FF4500 !important;z-index:3;box-shadow:0 0 12px #FF8C00}
-.pista-num.marcado-amarelo{background:yellow !important;color:#000 !important;outline:3px solid orange !important}
-.pista-num.vizinho-roda{background:yellow !important;color:#000 !important}
+.pista-num.marcado-amarelo{outline:none !important}
+.pista-num.vizinho-roda{outline:none !important}
 .pista-num.laranja-fixo{background:#FF8C00 !important;color:#000 !important;outline:3px solid #FF4500 !important}
-.col-esq .num.marcado-amarelo{background:yellow !important;color:#000 !important;border:2px solid orange !important}
+.col-esq .num.marcado-amarelo{background:inherit !important;color:inherit !important;border:1px solid #444 !important}
 .col-esq .num.laranja-fixo{background:#FF8C00 !important;color:#000 !important;border:2px solid #FF4500 !important}
 #pistaOverlay{display:none;position:fixed;inset:0;background:rgba(255,255,255,0.97);z-index:300;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
 #pistaOverlay.aberto{display:flex}
@@ -271,7 +271,7 @@ const PISTA_DIR=[26];
 const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
 let setorAtivo=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// === AMARELO + LARANJA ACUMULA - COLUNA AZUL INTACTA ===
+// === AMARELO ESCONDIDO - SÓ MARCA POR DENTRO - SÓ LARANJA APARECE ===
 const RODA_SEM_ZERO = [32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 let amarelosCongelados = JSON.parse(localStorage.getItem('amarelosCongelados')||'[]');
 let laranjasFixos = JSON.parse(localStorage.getItem('laranjasFixos')||'[]');
@@ -295,7 +295,7 @@ function restoRoda(n){
   return resto;
 }
 function classeAmareloVizinho(n){
-  if(amarelosCongelados.includes(n)) return ' marcado-amarelo';
+  // AMARELO NÃO APARECE - só laranja aparece
   if(laranjasFixos.includes(n)) return ' laranja-fixo';
   return '';
 }
@@ -318,7 +318,6 @@ let crono=[...histClique];let marcas=calcularMarcas(crono);
 let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
 document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+classeAmareloVizinho(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
 let jogarBox=document.getElementById('jogarBox');
-// COLUNA INTACTA - volta como era antes, não mexe
 let laranjaHtml = laranjasFixos.length>0 ? '<div class="jogar-laranja">LARANJA: '+laranjasFixos.join(' / ')+'</div>' : '';
 if(histClique.length===0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">DIGITE<br>1º NÚMERO</div>'+laranjaHtml+'</div>'; }
 else if(apostaAzul.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR COLUNA</div><div class="jogar-col"><b>'+apostaAzul.join(' / ')+'</b></div>'+laranjaHtml+'</div>'; }
@@ -359,21 +358,17 @@ if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarP
 }
 function pick(n){
   salvarSnapshot();
-  // SE ACERTOU LARANJA -> ZERA AMARELO + LARANJA e começa de novo (coluna continua normal)
   if(laranjasFixos.includes(n)){
     amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=null;
     salvarAmarelo();
     processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render();
     return;
   }
-  // SE NÃO ACERTOU -> ACUMULA: amarelo += esse número + 8 de cada lado + oposto + 8 de cada lado
-  // Laranja += os 2 que sobraram desse número
   if(n!==0){
     let paraMarcar = vizinhosRoda(n);
     paraMarcar.forEach(x=>{ if(!amarelosCongelados.includes(x)) amarelosCongelados.push(x); });
     let resto = restoRoda(n);
     resto.forEach(x=>{ if(!laranjasFixos.includes(x) && !amarelosCongelados.includes(x)) laranjasFixos.push(x); });
-    // Se um número que era laranja virou amarelo por causa do novo clique, tira do laranja
     laranjasFixos = laranjasFixos.filter(x=>!amarelosCongelados.includes(x));
   }
   ultimoCongelado = n;

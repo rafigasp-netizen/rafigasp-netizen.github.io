@@ -18,13 +18,20 @@ body{touch-action:pan-x pan-y}
 .zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
 .quadrado-azul{flex:1;display:flex;gap:6px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 8px;align-items:stretch;justify-content:flex-start;overflow:hidden;cursor:pointer;flex-wrap:nowrap}
-.jogar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:118px;border-right:2px solid #00E5FF;padding-right:8px}
+.jogar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:158px;border-right:2px solid #00E5FF;padding-right:8px}
 .jogar-label{font-size:10px;font-weight:900;color:#00E5FF;letter-spacing:1px}
 .jogar-col{font-size:22px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
 .jogar-col b{color:#00E5FF;font-size:26px}
 .jogar-sem{font-size:12px;font-weight:900;color:#888;line-height:1.2;text-align:center}
 .jogar-espera{font-size:11px;font-weight:900;color:#FFAA00;line-height:1.2;text-align:center}
 .jogar-laranja{font-size:11px;font-weight:900;color:#FF8C00;line-height:1.2;text-align:center;margin-top:2px}
+.jogar-num{font-size:28px;font-weight:900;color:#fff;line-height:1}
+.jogar-num small{font-size:11px;color:#00E5FF;font-weight:900}
+.hist-num{font-size:10px;font-weight:900;color:#aaa;line-height:1.2;text-align:center;margin-top:3px;max-width:150px}
+.hist-chip{display:inline-block;padding:2px 5px;border-radius:10px;font-size:10px;font-weight:900;margin:1px}
+.hist-chip.certo{background:#00FF00;color:#000}
+.hist-chip.erro{background:#FF0000;color:#fff}
+.hist-chip.neutro{background:#333;color:#aaa}
 .hist-separado{flex:1;display:flex;gap:6px;min-width:0}
 .hist-col{flex:1;display:flex;flex-direction:column;min-width:0;background:#0a0f1a;border:2px solid #333;border-radius:8px;overflow:hidden}
 .hist-col.pisca-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 16px #FF0000,0 0 24px #FF0000;animation:piscarVermelho 0.7s infinite}
@@ -65,7 +72,7 @@ body{touch-action:pan-x pan-y}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
 .cell-mesa.azul-piscando{border:3px solid #00E5FF!important;box-shadow:0 0 14px #00E5FF, inset 0 0 12px rgba(0,229,255,0.5);z-index:2;animation:piscarAzul 0.8s infinite}
 @keyframes piscarAzul{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.35;transform:scale(1.05)}}
-/* === LARANJA TRAVADO - ACERTOU APAGA SÓ ELE, OUTROS CONTINUAM === */
+/* === LARANJA TRAVADO - ACERTOU APAGA SÓ ELE === */
 .cell-mesa.laranja-fixo{background:#FF8C00 !important;color:#000 !important;border:3px solid #FF4500 !important;z-index:4;box-shadow:0 0 14px #FF8C00}
 .pista-num.laranja-fixo{background:#FF8C00 !important;color:#000 !important;outline:3px solid #FF4500 !important;z-index:4}
 .col-esq .num.laranja-fixo{background:#FF8C00 !important;color:#000 !important;border:2px solid #FF4500 !important}
@@ -254,6 +261,33 @@ if(MAPA_AZUL[n]){
 }
 salvarAzul(); return '';
 }
+// === HISTÓRICO POR NÚMERO - O QUE VEIO DEPOIS DELE ===
+function historicoDoNumero(n){
+  if(n===undefined || n===null) return [];
+  let cols = MAPA_AZUL[n];
+  if(!cols) return [];
+  let res=[];
+  for(let i=0;i<histClique.length-1;i++){
+    if(histClique[i]===n){
+      let prox = histClique[i+1];
+      let colProx = colunaDe(prox);
+      let acertou = (colProx!==0 && cols.includes(colProx));
+      // Se for o último clique, ainda não tem próximo, ignora
+      res.push({prox, acertou, colProx});
+    }
+  }
+  return res;
+}
+function htmlHistoricoNumero(n){
+  if(n===undefined || n===null) return '';
+  let h = historicoDoNumero(n);
+  if(h.length===0) return '<div class="hist-num">Sem histórico<br>do '+n+' ainda</div>';
+  let ultimos = h.slice(-4).reverse();
+  let chips = ultimos.map(x=>'<span class="hist-chip '+(x.acertou?'certo':'erro')+'">'+x.prox+(x.acertou?' ✓':' ✕')+'</span>').join(' ');
+  let certos = h.filter(x=>x.acertou).length;
+  let erros = h.length - certos;
+  return '<div class="hist-num">Depois do '+n+': '+certos+'✓ '+erros+'✕<br>'+chips+'</div>';
+}
 function agruparPorCol(){
 let g={'1/2':[],'1/3':[],'2/3':[]};
 histClique.forEach((n,i)=>{ let chave=apostaDeCada[i]||''; if(!chave) return; if(!g[chave]) g[chave]=[]; g[chave].push({n,r:resultadosAzul[i]||'',idx:i}); });
@@ -266,7 +300,6 @@ const PISTA_DIR=[26];
 const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,14]},orphelins:{nome:'ORPHELINS',nums:[1,20,14,31,9,17,34,6,13,27]},serie023:{nome:'SERIE 0/2/3',nums:[22,18,29,7,28,12,35,25,2,21,4,19,15]},zero:{nome:'ZERO SPIEL',nums:[26,0,32,15,3,35]}};
 let setorAtivo=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
-// === LARANJA TRAVADO - ACERTOU APAGA SÓ ELE ===
 const RODA_SEM_ZERO = [32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 let amarelosCongelados = JSON.parse(localStorage.getItem('amarelosCongelados_V2')||'[]');
 let laranjasFixos = JSON.parse(localStorage.getItem('laranjasFixos_V2')||'[]');
@@ -313,10 +346,13 @@ let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
 document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+classeAmareloVizinho(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
 let jogarBox=document.getElementById('jogarBox');
 let laranjaHtml = laranjasFixos.length>0 ? '<div class="jogar-laranja">LARANJA: '+laranjasFixos.join(' / ')+'</div>' : '';
+let ultimo = histClique.length>0 ? histClique[histClique.length-1] : null;
+let colsUltimo = (ultimo!==null && MAPA_AZUL[ultimo]) ? MAPA_AZUL[ultimo].join('/') : '';
+let histUltimoHtml = ultimo!==null ? htmlHistoricoNumero(ultimo) : '';
 if(histClique.length===0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">DIGITE<br>1º NÚMERO</div>'+laranjaHtml+'</div>'; }
-else if(apostaAzul.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR COLUNA</div><div class="jogar-col"><b>'+apostaAzul.join(' / ')+'</b></div>'+laranjaHtml+'</div>'; }
-else if(apostaPendente.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">ESPERANDO</div><div class="jogar-espera">COL '+apostaPendente.join('/')+'<br>ERROS: '+errosPendente+'/2</div>'+laranjaHtml+'</div>'; }
-else{ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">SEM<br>APOSTA<br>ESPERA PRÓXIMO</div>'+laranjaHtml+'</div>'; }
+else if(apostaAzul.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">NÚMERO '+ultimo+'</div><div class="jogar-num">'+ultimo+' <small>JOGAR COL '+apostaAzul.join('/')+'</small></div>'+histUltimoHtml+laranjaHtml+'</div>'; }
+else if(apostaPendente.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">NÚMERO '+ultimo+'</div><div class="jogar-num">'+ultimo+' <small>ESPERANDO COL '+apostaPendente.join('/')+'</small></div><div class="jogar-espera">ERROS: '+errosPendente+'/2</div>'+histUltimoHtml+laranjaHtml+'</div>'; }
+else{ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">NÚMERO '+ultimo+'</div><div class="jogar-num">'+ultimo+' <small>SEM APOSTA</small></div>'+histUltimoHtml+laranjaHtml+'</div>'; }
 let grupos=agruparPorCol();
 let histSep=document.getElementById('histSeparado');
 histSep.innerHTML=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
@@ -352,14 +388,12 @@ if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarP
 }
 function pick(n){
   salvarSnapshot();
-  // ACERTOU LARANJA -> APAGA SÓ ELE, OS OUTROS CONTINUAM FIXOS
   if(laranjasFixos.includes(n)){
     laranjasFixos = laranjasFixos.filter(x=>x!==n);
     salvarAmarelo();
     processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render();
     return;
   }
-  // NÃO ACERTOU -> ACUMULA LARANJA, NUNCA APAGA OS ANTIGOS
   if(n!==0){
     let paraMarcar = vizinhosRoda(n);
     paraMarcar.forEach(x=>{ if(!amarelosCongelados.includes(x)) amarelosCongelados.push(x); });

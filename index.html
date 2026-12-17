@@ -201,6 +201,7 @@ const COL2=[2,5,8,11,14,17,20,23,26,29,32,35];
 const COL1=[1,4,7,10,13,16,19,22,25,28,31,34];
 const COL3=[3,6,9,12,15,18,21,24,27,30,33,36];
 function colunaDe(n){ if(n===0) return 0; if(COL2.includes(n)) return 2; if(COL1.includes(n)) return 1; if(COL3.includes(n)) return 3; return 0; }
+function ehPar(n){ return n!==0 && n%2===0; }
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO':'MODO NORMAL'); render(); }
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
@@ -212,7 +213,13 @@ let errosPendente=parseInt(localStorage.getItem('errosPendente')||'0');
 function salvarAzul(){ localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); }
 function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
 function ehColunaParaJogar(n){ if(apostaAzul.length===0) return false; let c=colunaDe(n); if(c===0) return false; return apostaAzul.includes(c); }
+// === SÓ PAR CONTA PRA COLUNA - ÍMPAR NÃO MUDA NADA ===
 function processarAzul(n){
+if(!ehPar(n)){
+  resultadosAzul.push('');
+  apostaDeCada.push('');
+  salvarAzul(); return '';
+}
 let col=colunaDe(n);
 if(apostaAzul.length>0){
   let apostaAnterior=[...apostaAzul];
@@ -251,18 +258,21 @@ if(MAPA_AZUL[n]){
 }
 salvarAzul(); return '';
 }
-// === HISTÓRICO DO LADO DA COLUNA - O QUE VEIO DEPOIS DESSE NÚMERO ===
 function historicoDoNumero(n){
   if(n===undefined || n===null) return [];
   let cols = MAPA_AZUL[n];
   if(!cols) return [];
   let res=[];
-  for(let i=0;i<histClique.length-1;i++){
+  // Só conta o próximo PAR depois desse número
+  for(let i=0;i<histClique.length;i++){
     if(histClique[i]===n){
-      let prox = histClique[i+1];
-      let colProx = colunaDe(prox);
-      let acertou = (colProx!==0 && cols.includes(colProx));
-      res.push({prox, acertou});
+      let proxPar = null;
+      for(let j=i+1;j<histClique.length;j++){ if(ehPar(histClique[j])){ proxPar=histClique[j]; break; } }
+      if(proxPar!==null){
+        let colProx = colunaDe(proxPar);
+        let acertou = (colProx!==0 && cols.includes(colProx));
+        res.push({prox:proxPar, acertou});
+      }
     }
   }
   return res;
@@ -319,24 +329,26 @@ function fecharPistaEAplicar(){ fecharPista(); render(); }
 let histClique=JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
 let undoStack=[];
 function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,amarelosCongelados:[...amarelosCongelados],laranjasFixos:[...laranjasFixos],ultimoCongelado})); if(undoStack.length>100) undoStack.shift(); }
+function ultimoPar(){
+  for(let i=histClique.length-1;i>=0;i--){ if(ehPar(histClique[i])) return histClique[i]; }
+  return null;
+}
 function render(){
 let crono=[...histClique];let marcas=calcularMarcas(crono);
 let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
 document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+classeAmareloVizinho(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
 let jogarBox=document.getElementById('jogarBox');
 let histTopo=document.getElementById('histTopo');
-let ultimo = histClique.length>0 ? histClique[histClique.length-1] : null;
-if(histClique.length===0){
-  jogarBox.innerHTML='<div class="jogar-sem">DIGITE 1º NÚMERO</div>';
+let ultimo = ultimoPar();
+if(ultimo===null){
+  jogarBox.innerHTML='<div class="jogar-sem">DIGITE 1º NÚMERO PAR</div>';
   histTopo.innerHTML='';
 } else {
   let cols = MAPA_AZUL[ultimo] ? 'COL '+MAPA_AZUL[ultimo].join('/') : (apostaAzul.length>0 ? 'COL '+apostaAzul.join('/') : (apostaPendente.length>0 ? 'COL '+apostaPendente.join('/') : 'COL -'));
-  // CANTO ESQUERDO - 6 COL 2/3
   jogarBox.innerHTML='<div class="jogar-num">'+ultimo+'</div><div class="jogar-col"><b>'+cols+'</b></div>';
-  // DO LADO DA COLUNA - HISTÓRICO DO NÚMERO
   let h = historicoDoNumero(ultimo);
   if(h.length===0){
-    histTopo.innerHTML='<div class="hist-topo-titulo">DEPOIS DO '+ultimo+'</div><div class="hist-topo-vazio">Sem histórico do '+ultimo+' ainda</div>';
+    histTopo.innerHTML='<div class="hist-topo-titulo">DEPOIS DO '+ultimo+'</div><div class="hist-topo-vazio">Sem histórico do '+ultimo+' ainda - espera próximo PAR</div>';
   } else {
     let certos = h.filter(x=>x.acertou).length;
     let erros = h.length - certos;
@@ -354,13 +366,14 @@ if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarP
 }
 function pick(n){
   salvarSnapshot();
-  if(laranjasFixos.includes(n)){
+  // LARANJA SÓ PAR TAMBÉM - ÍMPAR NÃO MARCA LARANJA
+  if(ehPar(n) && laranjasFixos.includes(n)){
     laranjasFixos = laranjasFixos.filter(x=>x!==n);
     salvarAmarelo();
     processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render();
     return;
   }
-  if(n!==0){
+  if(ehPar(n)){
     let paraMarcar = vizinhosRoda(n);
     paraMarcar.forEach(x=>{ if(!amarelosCongelados.includes(x)) amarelosCongelados.push(x); });
     let resto = restoRoda(n);

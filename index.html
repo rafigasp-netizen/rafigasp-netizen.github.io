@@ -17,25 +17,17 @@ body{touch-action:pan-x pan-y}
 .topo{display:flex;gap:5px;align-items:center;height:82px;flex-shrink:0}
 .zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
-.quadrado-azul{flex:1;display:flex;gap:6px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 8px;align-items:stretch;justify-content:flex-start;overflow:hidden;cursor:pointer;flex-wrap:nowrap}
-.jogar-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;min-width:158px;border-right:2px solid #00E5FF;padding-right:8px}
+.quadrado-azul{flex:1;display:flex;gap:6px;background:#111;border:2px solid #00E5FF;border-radius:12px;padding:6px 8px;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex-wrap:nowrap}
+.jogar-box{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;flex:1}
 .jogar-label{font-size:10px;font-weight:900;color:#00E5FF;letter-spacing:1px}
-.jogar-col{font-size:22px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
-.jogar-col b{color:#00E5FF;font-size:26px}
-.jogar-sem{font-size:12px;font-weight:900;color:#888;line-height:1.2;text-align:center}
+.jogar-col{font-size:28px;font-weight:900;color:#fff;line-height:1.1;white-space:nowrap}
+.jogar-col b{color:#00E5FF;font-size:28px}
+.jogar-sem{font-size:14px;font-weight:900;color:#888;line-height:1.2;text-align:center}
 .jogar-espera{font-size:11px;font-weight:900;color:#FFAA00;line-height:1.2;text-align:center}
-.jogar-laranja{font-size:11px;font-weight:900;color:#FF8C00;line-height:1.2;text-align:center;margin-top:2px}
-.jogar-num{font-size:28px;font-weight:900;color:#fff;line-height:1}
-.jogar-num small{font-size:11px;color:#00E5FF;font-weight:900}
-.hist-num{font-size:10px;font-weight:900;color:#aaa;line-height:1.2;text-align:center;margin-top:3px;max-width:150px}
-.hist-chip{display:inline-block;padding:2px 5px;border-radius:10px;font-size:10px;font-weight:900;margin:1px}
-.hist-chip.certo{background:#00FF00;color:#000}
-.hist-chip.erro{background:#FF0000;color:#fff}
-.hist-chip.neutro{background:#333;color:#aaa}
-.hist-separado{flex:1;display:flex;gap:6px;min-width:0}
-.hist-col{flex:1;display:flex;flex-direction:column;min-width:0;background:#0a0f1a;border:2px solid #333;border-radius:8px;overflow:hidden}
-.hist-col.pisca-vermelho{border:3px solid #FF0000!important;box-shadow:0 0 16px #FF0000,0 0 24px #FF0000;animation:piscarVermelho 0.7s infinite}
-@keyframes piscarVermelho{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.3;transform:scale(1.02)}}
+.jogar-num{font-size:38px;font-weight:900;color:#fff;line-height:1}
+.jogar-num small{font-size:16px;color:#00E5FF;font-weight:900}
+.hist-separado{display:none !important}
+.hist-col{display:none !important}
 .hist-col-titulo{font-size:10px;font-weight:900;text-align:center;padding:3px 2px;background:#1a1a1a;color:#00E5FF;white-space:nowrap}
 .hist-col-titulo span{color:#888;font-weight:400}
 .placar-verde{color:#00FF00;font-weight:900}
@@ -126,7 +118,7 @@ body{touch-action:pan-x pan-y}
 <div id="wrap"><div id="app">
 <div class="topo">
 <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
-<div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="histSeparado" class="hist-separado"></div></div>
+<div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div></div>
 <button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU</button>
 <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
 <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
@@ -261,33 +253,6 @@ if(MAPA_AZUL[n]){
 }
 salvarAzul(); return '';
 }
-// === HISTÓRICO POR NÚMERO - O QUE VEIO DEPOIS DELE ===
-function historicoDoNumero(n){
-  if(n===undefined || n===null) return [];
-  let cols = MAPA_AZUL[n];
-  if(!cols) return [];
-  let res=[];
-  for(let i=0;i<histClique.length-1;i++){
-    if(histClique[i]===n){
-      let prox = histClique[i+1];
-      let colProx = colunaDe(prox);
-      let acertou = (colProx!==0 && cols.includes(colProx));
-      // Se for o último clique, ainda não tem próximo, ignora
-      res.push({prox, acertou, colProx});
-    }
-  }
-  return res;
-}
-function htmlHistoricoNumero(n){
-  if(n===undefined || n===null) return '';
-  let h = historicoDoNumero(n);
-  if(h.length===0) return '<div class="hist-num">Sem histórico<br>do '+n+' ainda</div>';
-  let ultimos = h.slice(-4).reverse();
-  let chips = ultimos.map(x=>'<span class="hist-chip '+(x.acertou?'certo':'erro')+'">'+x.prox+(x.acertou?' ✓':' ✕')+'</span>').join(' ');
-  let certos = h.filter(x=>x.acertou).length;
-  let erros = h.length - certos;
-  return '<div class="hist-num">Depois do '+n+': '+certos+'✓ '+erros+'✕<br>'+chips+'</div>';
-}
 function agruparPorCol(){
 let g={'1/2':[],'1/3':[],'2/3':[]};
 histClique.forEach((n,i)=>{ let chave=apostaDeCada[i]||''; if(!chave) return; if(!g[chave]) g[chave]=[]; g[chave].push({n,r:resultadosAzul[i]||'',idx:i}); });
@@ -345,39 +310,13 @@ let crono=[...histClique];let marcas=calcularMarcas(crono);
 let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
 document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div class="num '+cor(o.n)+classeAmareloVizinho(o.n)+'" onclick="pick('+o.n+')">'+o.n+o.marca+'</div>').join(''):'<div style="color:#888;font-size:11px;text-align:center">Sem<br>números</div>';
 let jogarBox=document.getElementById('jogarBox');
-let laranjaHtml = laranjasFixos.length>0 ? '<div class="jogar-laranja">LARANJA: '+laranjasFixos.join(' / ')+'</div>' : '';
 let ultimo = histClique.length>0 ? histClique[histClique.length-1] : null;
-let colsUltimo = (ultimo!==null && MAPA_AZUL[ultimo]) ? MAPA_AZUL[ultimo].join('/') : '';
-let histUltimoHtml = ultimo!==null ? htmlHistoricoNumero(ultimo) : '';
-if(histClique.length===0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">JOGAR</div><div class="jogar-sem">DIGITE<br>1º NÚMERO</div>'+laranjaHtml+'</div>'; }
-else if(apostaAzul.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">NÚMERO '+ultimo+'</div><div class="jogar-num">'+ultimo+' <small>JOGAR COL '+apostaAzul.join('/')+'</small></div>'+histUltimoHtml+laranjaHtml+'</div>'; }
-else if(apostaPendente.length>0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">NÚMERO '+ultimo+'</div><div class="jogar-num">'+ultimo+' <small>ESPERANDO COL '+apostaPendente.join('/')+'</small></div><div class="jogar-espera">ERROS: '+errosPendente+'/2</div>'+histUltimoHtml+laranjaHtml+'</div>'; }
-else{ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-label">NÚMERO '+ultimo+'</div><div class="jogar-num">'+ultimo+' <small>SEM APOSTA</small></div>'+histUltimoHtml+laranjaHtml+'</div>'; }
-let grupos=agruparPorCol();
-let histSep=document.getElementById('histSeparado');
-histSep.innerHTML=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
-let todos=grupos[chave]||[];
-let certos=todos.filter(x=>x.r==='CERTO').length;let erros=todos.filter(x=>x.r==='ERRO').length;
-let classe=(chave===apostaAzul.join('/'))?' pisca-vermelho':'';
-let pares=[];
-for(let i=0;i<todos.length;i+=2){ pares.push(todos.slice(i,i+2)); }
-pares=pares.slice(-3).reverse();
-let numsHtml=pares.length===0?'<div class="hist-col-vazio">--</div>':pares.map((par)=>{
-let conteudo='';
-if(par.length===1){
-let o=par[0];let marca=o.r==='CERTO'?'<span class="top-marca certo">✓</span>':o.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-let isUlt=o.idx===crono.length-1;
-conteudo='<div class="top-num vazio"> </div><div class="top-num '+cor(o.n)+' '+(isUlt?'ultimo':'')+'">'+o.n+marca+'</div>';
-} else {
-let a=par[0],b=par[1];
-let mA=a.r==='CERTO'?'<span class="top-marca certo">✓</span>':a.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-let mB=b.r==='CERTO'?'<span class="top-marca certo">✓</span>':b.r==='ERRO'?'<span class="top-marca erro">✕</span>':'';
-let uA=a.idx===crono.length-1, uB=b.idx===crono.length-1;
-conteudo='<div class="top-num '+cor(b.n)+' '+(uB?'ultimo':'')+'">'+b.n+mB+'</div><div class="top-num '+cor(a.n)+' '+(uA?'ultimo':'')+'">'+a.n+mA+'</div>';
+// TOPO LIMPO - SÓ NÚMERO + COL - SEM ESPERANDO / ERROS / HISTÓRICO / LARANJA / COL 1/2 1/3 2/3
+if(histClique.length===0){ jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-sem">DIGITE 1º NÚMERO</div></div>'; }
+else {
+  let cols = MAPA_AZUL[ultimo] ? 'COL '+MAPA_AZUL[ultimo].join('/') : (apostaAzul.length>0 ? 'COL '+apostaAzul.join('/') : (apostaPendente.length>0 ? 'COL '+apostaPendente.join('/') : 'COL -'));
+  jogarBox.innerHTML='<div class="jogar-box"><div class="jogar-num">'+ultimo+'</div><div class="jogar-col"><b>'+cols+'</b></div></div>';
 }
-return '<div class="par-num">'+conteudo+'</div>';
-}).join('');
-return '<div class="hist-col'+classe+'"><div class="hist-col-titulo">'+titulo+' <span><b class="placar-verde">'+certos+'✓</b> <b class="placar-vermelho">'+erros+'✕</b></span></div><div class="hist-col-nums">'+numsHtml+'</div></div>'; }).join('');
 document.getElementById('histQtd').innerText=histClique.length+' números';
 let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];

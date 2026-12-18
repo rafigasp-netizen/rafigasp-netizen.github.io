@@ -33,6 +33,7 @@ body{touch-action:pan-x pan-y}
 .hist-separado{display:none !important}
 .hist-col{display:none !important}
 .par-num{display:flex;gap:2px;background:#222;border:1px solid #555;border-radius:20px;padding:2px;flex-shrink:0}
+.par-num.travado{border:2px solid #00FF00 !important;background:#0a1a0a}
 .top-num{width:32px;height:32px;min-width:32px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;position:relative}
 .top-num.red{background:#b50000}.top-num.black{background:#222}.top-num.green{background:#00a000}
 .top-num.ultimo{width:36px;height:36px;min-width:36px;font-size:15px;border-width:3px;border-color:#00E5FF}
@@ -123,7 +124,7 @@ body{touch-action:pan-x pan-y}
 .diag-seq{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
 .seq-bola{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #fff;position:relative}
 .seq-bola.red{background:#C62828}.seq-bola.black{background:#2b2e35}.seq-bola.green{background:#2E7D32}
-/* PIE CHART = 2 EM 2 COMO TAVA / DIAGRAMS = 3 EM 3 SEM X */
+/* PIE CHART = 2 EM 2 COMO TAVA / DIAGRAMS = 3 EM 3 TRAVADO, EMPURRA O CONJUNTO */
 .linhas9{display:flex;flex-direction:column;gap:12px}
 .linha9{background:#111;border:2px solid #333;border-radius:10px;padding:12px}
 .linha9.atual{border:3px solid #00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.4)}
@@ -208,7 +209,7 @@ function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
 if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
-if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=m.length+' números marcados - só os que estão no Numbers - junto de 3 em 3'; return; }
+if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=m.length+' números marcados - só os que estão no Numbers - trio trava, próximo empurra'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
 let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
@@ -262,28 +263,32 @@ html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+paresHtml+'</di
 html+='</div>';
 return html;
 }
-// === DIAGRAMS - SO OS DO NUMBERS, JUNTO DE 3 EM 3, SEM X - DO JEITO QUE TAVA INDO ===
+// === DIAGRAMS - TRIO TRAVA, PROXIMO NUMERO EMPURRA O CONJUNTO ===
 function montarPieMarcadosHTML(){
 let marcados=getNumerosMarcados();
 if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Quando marcar lá no Numbers, marca aqui também.</div>';
-let blocos=[];
-for(let i=0;i<marcados.length;i+=9){ blocos.push(marcados.slice(i,i+9)); }
-blocos=blocos.reverse();
-let html='<div class="linhas9">';
-blocos.forEach((bloco, idxBloco)=>{
-let travado=bloco.length===9;
-let ehAtual=idxBloco===0 && !travado;
-let classe=travado?' travada':(ehAtual?' atual':'');
-let ordem=[...bloco].reverse();
+// 1) Monta os trios na ordem que vai saindo e TRAVA: trio 1 = primeiros 3, trio 2 = proximos 3, etc.
+// Trio travado nunca muda quando chega numero novo, o novo so comeca um trio novo.
 let trios=[];
-for(let i=0;i<ordem.length;i+=3){ trios.push(ordem.slice(i,i+3)); }
-let triosHtml=trios.map((trio)=>{
+for(let i=0;i<marcados.length;i+=3){ trios.push(marcados.slice(i,i+3)); }
+// 2) O trio mais novo fica na frente e EMPURRA os conjuntos travados pra tras
+let triosOrdem=[...trios].reverse();
+// 3) Junta de 3 trios em 3 trios = 9 numeros por linha, igual Pie Chart
+let linhas=[];
+for(let i=0;i<triosOrdem.length;i+=3){ linhas.push(triosOrdem.slice(i,i+3)); }
+let html='<div class="linhas9">';
+linhas.forEach((linhaTrios, idxLinha)=>{
+let todosTravados=linhaTrios.every(t=>t.length===3);
+let ehAtual=idxLinha===0 && !todosTravados;
+let classe=todosTravados?' travada':(ehAtual?' atual':'');
+let triosHtml=linhaTrios.map((trio)=>{
+let travado=trio.length===3;
 let bolas=trio.map((o)=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
-let ehNovo=(idxBloco===0 && ordem.indexOf(o)===0);
+let ehNovo=(idxLinha===0 && o.idx===marcados[marcados.length-1].idx);
 return '<div class="bola9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="par-num">'+bolas+'</div>';
+return '<div class="par-num'+(travado?' travado':'')+'">'+bolas+'</div>';
 }).join('');
 html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+triosHtml+'</div></div>';
 });
@@ -297,7 +302,7 @@ let itens=grupos[chave]||[];let c=itens.filter(x=>x.r==='CERTO').length;let e=it
 return '<div class="diag-linha"><div class="diag-label">'+titulo+'</div><div class="diag-barra"><div class="diag-fill-c" style="width:'+(c/tot*100)+'%"></div><div class="diag-fill-e" style="width:'+(e/tot*100)+'%"></div></div><div style="width:80px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></div></div>';
 }).join('');
 let totalC=resultadosAzul.filter(r=>r==='CERTO').length; let totalE=resultadosAzul.filter(r=>r==='ERRO').length;
-return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Diagrams - Acertos por Coluna</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - Só os números que estão no Numbers - Junto de 3 em 3</b><div style="color:#888;font-size:11px;margin:6px 0">O número que marca lá, marca aqui também - 9 em 9, ordem 3,2,1</div>'+montarPieMarcadosHTML()+'</div>';
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Diagrams - Acertos por Coluna</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - Só os números que estão no Numbers - Junto de 3 em 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Juntou 3 trava, próximo número empurra o conjunto - trio travado fica com borda verde</div>'+montarPieMarcadosHTML()+'</div>';
 }
 function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }

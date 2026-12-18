@@ -56,8 +56,12 @@ body{touch-action:pan-x pan-y}
 .marca.c{color:#00FF00}
 .btn-historico{background:#00E5FF;color:#000;border:0;padding:10px 4px;border-radius:8px;text-align:center;font-weight:900;cursor:pointer;font-size:12px;line-height:1.2;box-shadow:0 0 10px rgba(0,229,255,0.4);flex-shrink:0;position:sticky;bottom:0;z-index:10;width:100%}
 .btn-historico small{display:block;font-size:9px;font-weight:700;margin-top:2px}
-.mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden}
-.grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0;overflow:hidden}
+.mesa{background:#111;border:1px solid #444;border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;min-height:0;overflow:hidden;position:relative}
+.grid-mesa{flex:1;display:grid;grid-template-columns:32px repeat(12,1fr) 42px;grid-template-rows:repeat(3,1fr);gap:3px;min-height:0;overflow:hidden;position:relative;z-index:2}
+.marca-dagua{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;z-index:1;opacity:0.14}
+.marca-dagua img{width:min(280px,38%);height:auto;object-fit:contain;filter:grayscale(0.2)}
+.marca-dagua b{color:#D4AF37;font-size:22px;letter-spacing:3px;text-align:center;line-height:1}
+.marca-dagua span{color:#D4AF37;font-size:10px;letter-spacing:4px;text-align:center}
 .cell-mesa{border:1px solid #222;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;font-size:24px;min-width:0;min-height:60px;white-space:nowrap;overflow:hidden;position:relative;flex-direction:column;line-height:1}
 .cell-mesa.red{background:#b50000}.cell-mesa.black{background:#222}.cell-mesa.green{background:#00a000}
 .cell-mesa.zero{background:#888;color:#000;writing-mode:vertical-rl;font-size:16px;min-width:32px}.cell-mesa.to1{background:#888;font-size:11px}
@@ -164,7 +168,7 @@ body{touch-action:pan-x pan-y}
 </div>
 <div class="meio">
 <div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO<small id="histQtd">0 números</small></button></div>
-<div class="mesa"><div class="grid-mesa" id="gridMesa"></div></div>
+<div class="mesa"><div class="marca-dagua"><img src="logo.png" alt="" onerror="this.style.display='none'"><b>RAFIGASP</b><span>COACH DA ROLETA</span></div><div class="grid-mesa" id="gridMesa"></div></div>
 </div>
 </div></div>
 <div class="zoomInfo" id="zoomInfo"></div>
@@ -479,7 +483,6 @@ const SETORES={serie58:{nome:'SERIE 5/8',nums:[5,24,16,33,10,23,8,30,11,36,1,20,
 let setorAtivo=null;
 function cor(n){ if(n===0) return 'green'; return REDS.includes(n)?'red':'black'; }
 const RODA_SEM_ZERO = [32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
-// FUNCAO LARANJA DESATIVADA - nao pinta mais nada de laranja
 let amarelosCongelados = [];
 let laranjasFixos = [];
 let ultimoCongelado = null;
@@ -538,7 +541,6 @@ function pick(n){
   salvarSnapshot();
   let tinhaApostaAntes = (apostaAzul.length>0 || apostaPendente.length>0);
   let apostaAntesDoZero = apostaAzul.length>0 ? [...apostaAzul] : (apostaPendente.length>0 ? [...apostaPendente] : []);
-  // LARANJA DESATIVADO: nao marca vizinhos, nao pinta nada
   ultimoCongelado = n;
   processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
   if(n===0 && tinhaApostaAntes){

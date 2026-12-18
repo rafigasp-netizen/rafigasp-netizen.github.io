@@ -123,19 +123,19 @@ body{touch-action:pan-x pan-y}
 .diag-seq{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
 .seq-bola{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #fff;position:relative}
 .seq-bola.red{background:#C62828}.seq-bola.black{background:#2b2e35}.seq-bola.green{background:#2E7D32}
-/* === CONJUNTO DE 9 - ABA PIE CHART === */
-.conj-wrap{display:flex;flex-direction:column;gap:12px}
-.conj-bloco{background:#111;border:2px solid #333;border-radius:12px;overflow:hidden}
-.conj-bloco.atual{border:3px solid #00E5FF;box-shadow:0 0 12px rgba(0,229,255,0.4)}
-.conj-bloco.travado{border:2px solid #00FF00}
-.conj-titulo{padding:10px 12px;font-size:14px;font-weight:900;text-align:center;background:#222}
-.conj-titulo small{display:block;font-size:11px;color:#888;font-weight:400;margin-top:2px}
-.conj-nums{display:flex;gap:8px;padding:14px 12px;flex-wrap:wrap;justify-content:center;align-items:center}
-.conj-bola{width:46px;height:46px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex-shrink:0;position:relative}
-.conj-bola.red{background:#C62828}.conj-bola.black{background:#2b2e35}.conj-bola.green{background:#2E7D32}
-.conj-bola.novo{border:3px solid #00E5FF;box-shadow:0 0 12px #00E5FF;transform:scale(1.1)}
-.conj-seta{font-size:20px;color:#888;font-weight:900}
-.conj-vazio{width:46px;height:46px;border-radius:50%;border:2px dashed #555;display:flex;align-items:center;justify-content:center;color:#555;font-size:18px}
+/* === 9 EM 9 EM LINHA - 1,2,3,4,5,6,7,8,9 === */
+.linhas9{display:flex;flex-direction:column;gap:10px}
+.linha9{background:#111;border:2px solid #333;border-radius:10px;padding:12px 14px;font-size:18px;font-weight:900;line-height:1.6;word-break:break-word}
+.linha9.atual{border:3px solid #00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.4)}
+.linha9.travada{border:2px solid #00FF00}
+.num9{color:#fff}
+.num9.red{color:#FF8888}
+.num9.black{color:#fff}
+.num9.green{color:#00FF00}
+.marca9{font-size:16px;font-weight:900}
+.marca9.c{color:#00FF00}
+.marca9.x{color:#FF0000}
+.marca9.n{color:#555}
 </style>
 </head>
 <body>
@@ -205,7 +205,7 @@ function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-
 function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
-if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' conjunto(s) de 9'; return; }
+if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' linha(s) de 9'; return; }
 if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); resumo.innerText=histClique.length+' números no total - salvo no celular'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
@@ -215,28 +215,22 @@ html+=montarParesHTML(itens,'hist-sep-num');
 html+='</div></div>'; });
 html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular';
 }
-// === ABA PIE CHART AGORA É HISTÓRICO DE 9 EM 9 ===
+// === ABA PIE CHART - LINHAS DE 9: 1,2,3,4,5,6,7,8,9 ===
 function montarPieHTML(){
-let total=histClique.length;
-let conjuntos=[];
-for(let i=0;i<total;i+=9){ conjuntos.push(histClique.slice(i,i+9)); }
-conjuntos=conjuntos.reverse();
-let html='<div class="conj-wrap">';
-conjuntos.forEach((conj, idxConj)=>{
-let numConj=conjuntos.length-idxConj;
-let travado=conj.length===9;
-let ehAtual=idxConj===0 && !travado;
-let classe=travado?' travado':(ehAtual?' atual':'');
-let titulo=travado?'🔒 CONJUNTO '+numConj+' - TRAVADO - 9/9':(ehAtual?'🔵 CONJUNTO '+numConj+' - ATUAL - '+conj.length+'/9 - faltam '+(9-conj.length):'CONJUNTO '+numConj+' - '+conj.length+'/9');
-let ordem=[...conj].reverse();
-let bolas=ordem.map((n,idx)=>{
-let ehNovo=idx===0 && ehAtual;
-return '<div class="conj-bola '+cor(n)+' '+(ehNovo?'novo':'')+'">'+n+'</div>';
-}).join('<span class="conj-seta">←</span>');
-let vazios='';
-if(!travado){ for(let v=0;v<(9-conj.length);v++){ vazios+='<span class="conj-seta">←</span><div class="conj-vazio">?</div>'; } }
-html+='<div class="conj-bloco'+classe+'"><div class="conj-titulo">'+titulo+'<small>Novo → Velho | O novo entra na frente e empurra os outros</small></div><div class="conj-nums">'+bolas+vazios+'</div></div>';
-});
+let html='<div class="linhas9">';
+for(let i=0;i<histClique.length;i+=9){
+let linha=histClique.slice(i,i+9);
+let travada=linha.length===9;
+let ehAtual=(i+9>=histClique.length) && !travada;
+let classe=travada?' travada':(ehAtual?' atual':'');
+let partes=linha.map((n,idx)=>{
+let idxGlobal=i+idx;
+let r=resultadosAzul[idxGlobal]||'';
+let marca=r==='CERTO'?'<span class="marca9 c">✓</span>':r==='ERRO'?'<span class="marca9 x">✕</span>':'<span class="marca9 n">-</span>';
+return '<span class="num9 '+cor(n)+'">'+n+' '+marca+'</span>';
+}).join(', ');
+html+='<div class="linha9'+classe+'">'+partes+'</div>';
+}
 html+='</div>';
 return html;
 }

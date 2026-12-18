@@ -108,6 +108,34 @@ body{touch-action:pan-x pan-y}
 .hist-stat-rodape{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #333}
 .btn-hist-voltar{flex:1;background:#D4AF37;color:#000;border:0;padding:12px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
 .btn-hist-limpar{background:#2a0000;border:1px solid #ff4444;color:#ff8888;padding:12px 14px;border-radius:10px;font-weight:900;cursor:pointer;font-size:14px}
+.pie-wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.pie-box{flex:1;min-width:220px;background:#111;border:2px solid #333;border-radius:12px;padding:12px;text-align:center}
+.pie{width:130px;height:130px;border-radius:50%;margin:8px auto;position:relative}
+.pie-centro{position:absolute;inset:32px;background:#111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+.pie-leg{display:flex;flex-direction:column;gap:6px;text-align:left;font-size:12px}
+.pie-leg div{display:flex;justify-content:space-between;gap:8px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:6px}
+.diag-linha{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px}
+.diag-label{width:90px;text-align:right;font-weight:900}
+.diag-barra{flex:1;height:22px;background:#222;border-radius:10px;overflow:hidden;display:flex}
+.diag-fill-c{height:100%;background:#00FF00}
+.diag-fill-e{height:100%;background:#FF0000}
+.diag-seq{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
+.seq-bola{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #fff;position:relative}
+.seq-bola.red{background:#C62828}.seq-bola.black{background:#2b2e35}.seq-bola.green{background:#2E7D32}
+/* === CONJUNTO DE 9 - ABA PIE CHART === */
+.conj-wrap{display:flex;flex-direction:column;gap:12px}
+.conj-bloco{background:#111;border:2px solid #333;border-radius:12px;overflow:hidden}
+.conj-bloco.atual{border:3px solid #00E5FF;box-shadow:0 0 12px rgba(0,229,255,0.4)}
+.conj-bloco.travado{border:2px solid #00FF00}
+.conj-titulo{padding:10px 12px;font-size:14px;font-weight:900;text-align:center;background:#222}
+.conj-titulo small{display:block;font-size:11px;color:#888;font-weight:400;margin-top:2px}
+.conj-nums{display:flex;gap:8px;padding:14px 12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.conj-bola{width:46px;height:46px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;flex-shrink:0;position:relative}
+.conj-bola.red{background:#C62828}.conj-bola.black{background:#2b2e35}.conj-bola.green{background:#2E7D32}
+.conj-bola.novo{border:3px solid #00E5FF;box-shadow:0 0 12px #00E5FF;transform:scale(1.1)}
+.conj-seta{font-size:20px;color:#888;font-weight:900}
+.conj-vazio{width:46px;height:46px;border-radius:50%;border:2px dashed #555;display:flex;align-items:center;justify-content:center;color:#555;font-size:18px}
 </style>
 </head>
 <body>
@@ -148,12 +176,13 @@ body{touch-action:pan-x pan-y}
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
 <div class="hist-stat">
 <div class="hist-stat-top"><div class="hist-stat-titulo">Statistics - Separado por Coluna</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
-<div class="hist-abas"><div class="hist-aba">Pie Chart</div><div class="hist-aba">Diagrams</div><div class="hist-aba ativo">Numbers</div></div>
+<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
 <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
 <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
 </div>
 </div>
 <script>
+let abaHistAtual='nums';
 function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
 function montarParesHTML(itens,classeNum){
 let pares=[];
@@ -172,18 +201,61 @@ return '<div class="par-num"><div class="'+classeNum+' '+cor(b.n)+'">'+b.n+mB+'<
 }
 }).join('');
 }
-function abrirHistorico(){
+function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-aba').forEach(e=>e.classList.remove('ativo')); if(aba==='pie') document.getElementById('abaPie').classList.add('ativo'); if(aba==='diag') document.getElementById('abaDiag').classList.add('ativo'); if(aba==='nums') document.getElementById('abaNums').classList.add('ativo'); renderHistConteudo(); }
+function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
-if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; }
-else{
+if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
+if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' conjunto(s) de 9'; return; }
+if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); resumo.innerText=histClique.length+' números no total - salvo no celular'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
 let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
 html+='<div class="hist-sep-bloco"><div class="hist-sep-titulo">'+titulo+' <span><b class="placar-verde">'+certos+' ✓</b> • <b class="placar-vermelho">'+erros+' ✕</b> • '+itens.length+' jogadas</span></div><div class="hist-sep-nums">';
 html+=montarParesHTML(itens,'hist-sep-num');
 html+='</div></div>'; });
-html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular'; }
-document.getElementById('historicoOverlay').classList.add('aberto'); }
+html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular';
+}
+// === ABA PIE CHART AGORA É HISTÓRICO DE 9 EM 9 ===
+function montarPieHTML(){
+let total=histClique.length;
+let conjuntos=[];
+for(let i=0;i<total;i+=9){ conjuntos.push(histClique.slice(i,i+9)); }
+conjuntos=conjuntos.reverse();
+let html='<div class="conj-wrap">';
+conjuntos.forEach((conj, idxConj)=>{
+let numConj=conjuntos.length-idxConj;
+let travado=conj.length===9;
+let ehAtual=idxConj===0 && !travado;
+let classe=travado?' travado':(ehAtual?' atual':'');
+let titulo=travado?'🔒 CONJUNTO '+numConj+' - TRAVADO - 9/9':(ehAtual?'🔵 CONJUNTO '+numConj+' - ATUAL - '+conj.length+'/9 - faltam '+(9-conj.length):'CONJUNTO '+numConj+' - '+conj.length+'/9');
+let ordem=[...conj].reverse();
+let bolas=ordem.map((n,idx)=>{
+let ehNovo=idx===0 && ehAtual;
+return '<div class="conj-bola '+cor(n)+' '+(ehNovo?'novo':'')+'">'+n+'</div>';
+}).join('<span class="conj-seta">←</span>');
+let vazios='';
+if(!travado){ for(let v=0;v<(9-conj.length);v++){ vazios+='<span class="conj-seta">←</span><div class="conj-vazio">?</div>'; } }
+html+='<div class="conj-bloco'+classe+'"><div class="conj-titulo">'+titulo+'<small>Novo → Velho | O novo entra na frente e empurra os outros</small></div><div class="conj-nums">'+bolas+vazios+'</div></div>';
+});
+html+='</div>';
+return html;
+}
+function montarDiagHTML(){
+let grupos=agruparPorCol();
+let linhas=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
+let itens=grupos[chave]||[];let c=itens.filter(x=>x.r==='CERTO').length;let e=itens.filter(x=>x.r==='ERRO').length;let tot=c+e||1;
+return '<div class="diag-linha"><div class="diag-label">'+titulo+'</div><div class="diag-barra"><div class="diag-fill-c" style="width:'+(c/tot*100)+'%"></div><div class="diag-fill-e" style="width:'+(e/tot*100)+'%"></div></div><div style="width:80px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></div></div>';
+}).join('');
+let seq=histClique.slice(-20).map((n,i)=>{
+let idx=histClique.length-20+i; if(idx<0) idx=i;
+let r=resultadosAzul[idx]||'';
+let m=r==='CERTO'?'✓':r==='ERRO'?'✕':'';
+return '<div class="seq-bola '+cor(n)+'" title="'+n+' '+m+'">'+n+'</div>';
+}).join('');
+let totalC=resultadosAzul.filter(r=>r==='CERTO').length; let totalE=resultadosAzul.filter(r=>r==='ERRO').length;
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Diagrams - Acertos por Coluna</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'<div style="margin-top:14px"><b>Últimos 20 números (ordem de saída)</b><div class="diag-seq">'+seq+'</div><div style="color:#888;font-size:11px;margin-top:6px">Verde = acertou a coluna • Vermelho = errou • Sem marca = número que criou a jogada</div></div></div>';
+}
+function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
 let zoomLevel=1;
 function aplicaZoom(){ let app=document.getElementById('app'); app.style.transform='scale('+zoomLevel+')'; app.style.width=(100/zoomLevel)+'%'; app.style.height=(100/zoomLevel)+'%'; localStorage.setItem('zoomPaisagem',zoomLevel); let i=document.getElementById('zoomInfo'); i.textContent='Zoom '+Math.round(zoomLevel*100)+'%'; i.style.display='block'; setTimeout(()=>i.style.display='none',1000); }
@@ -204,7 +276,6 @@ function ehPar(n){ return n!==0 && n%2===0; }
 let modoLista=true;
 function trocarModoLista(){ modoLista=!modoLista; alert(modoLista?'MODO LISTA LIGADO':'MODO NORMAL'); render(); }
 function traduzir(n){ if(modoLista && MAPA_LISTA[n]!==undefined) return MAPA_LISTA[n]; return n; }
-// === TRAVA NO NÚMERO PAR ATÉ ACERTAR - SÓ ATUALIZA QUANDO ACERTA ===
 let numeroTravado = localStorage.getItem('numeroTravado') ? parseInt(localStorage.getItem('numeroTravado')) : null;
 let apostaAzul=JSON.parse(localStorage.getItem('apostaAzul')||'[]');
 let resultadosAzul=JSON.parse(localStorage.getItem('resultadosAzul')||'[]');
@@ -216,7 +287,6 @@ function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i
 function ehColunaParaJogar(n){ if(apostaAzul.length===0) return false; let c=colunaDe(n); if(c===0) return false; return apostaAzul.includes(c); }
 function processarAzul(n){
 let col=colunaDe(n);
-// SE TEM APOSTA PISCANDO (COL 1/2) - QUALQUER NÚMERO (PAR OU ÍMPAR) VALE PRA ACERTAR / ERRAR
 if(apostaAzul.length>0){
   let apostaAnterior=[...apostaAzul];
   let resultado=(col!==0 && apostaAzul.includes(col))?'CERTO':'ERRO';
@@ -226,7 +296,6 @@ if(apostaAzul.length>0){
   else { apostaAzul=[...apostaAnterior]; }
   salvarAzul(); return resultado;
 }
-// SE TEM PENDENTE (esperando o próximo depois do PAR) - QUALQUER NÚMERO VALE, INCLUSIVE ÍMPAR COMO O 9
 if(apostaPendente.length>0){
   if(col!==0 && apostaPendente.includes(col)){
     resultadosAzul.push('CERTO');
@@ -234,7 +303,6 @@ if(apostaPendente.length>0){
     apostaPendente=[]; errosPendente=0; numeroTravado=null;
     salvarAzul(); return 'CERTO';
   } else {
-    // ERROU NO PRIMEIRO - JÁ VIRA APOSTA PISCANDO NA HORA
     resultadosAzul.push('ERRO');
     apostaDeCada.push(apostaPendente.join('/'));
     apostaAzul=[...apostaPendente];
@@ -242,7 +310,6 @@ if(apostaPendente.length>0){
     salvarAzul(); return 'ERRO';
   }
 }
-// SEM APOSTA - SÓ PAR CRIA NOVA JOGADA, ÍMPAR NÃO CRIA
 if(ehPar(n) && MAPA_AZUL[n]){
   apostaPendente=[...MAPA_AZUL[n]];
   numeroTravado=n;

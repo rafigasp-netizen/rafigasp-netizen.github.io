@@ -123,7 +123,7 @@ body{touch-action:pan-x pan-y}
 .diag-seq{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
 .seq-bola{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #fff;position:relative}
 .seq-bola.red{background:#C62828}.seq-bola.black{background:#2b2e35}.seq-bola.green{background:#2E7D32}
-/* === PIE CHART - 9 EM 9, PILULAS LADO A LADO === */
+/* === PIE CHART - 9 EM 9 NA ORDEM 3,2,1 - NOVO NA FRENTE === */
 .linhas9{display:flex;flex-direction:column;gap:12px}
 .linha9{background:#111;border:2px solid #333;border-radius:10px;padding:12px}
 .linha9.atual{border:3px solid #00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.4)}
@@ -207,7 +207,7 @@ function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-
 function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
-if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - fechou 9 desce o bloco'; return; }
+if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
 if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); resumo.innerText=histClique.length+' números no total - salvo no celular'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
@@ -217,6 +217,7 @@ html+=montarParesHTML(itens,'hist-sep-num');
 html+='</div></div>'; });
 html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular';
 }
+// === PIE CHART - 9 EM 9 NA ORDEM 3,2,1 - NOVO NA FRENTE EMPURRANDO ===
 function montarPieHTML(){
 let blocos=[];
 for(let i=0;i<histClique.length;i+=9){
@@ -230,6 +231,7 @@ blocos.forEach((bloco, idxBloco)=>{
 let travado=bloco.length===9;
 let ehAtual=idxBloco===0 && !travado;
 let classe=travado?' travada':(ehAtual?' atual':'');
+// NOVO NA FRENTE: 3,2,1 - inverte dentro do bloco
 let ordem=[...bloco].reverse();
 let pares=[];
 for(let i=0;i<ordem.length;i+=2){ pares.push(ordem.slice(i,i+2)); }
@@ -238,14 +240,14 @@ if(par.length===1){
 let o=par[0];
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 let ehNovo=(idxBloco===0 && ordem.indexOf(o)===0);
-return '<div class="par-num"><div class="bola9 vazio"> </div><div class="bola9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+marca+'</div></div>';
+return '<div class="par-num"><div class="bola9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+marca+'</div><div class="bola9 vazio"> </div></div>';
 } else {
 let a=par[0], b=par[1];
 let mA=a.r==='CERTO'?'<span class="marca9 c">✓</span>':a.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 let mB=b.r==='CERTO'?'<span class="marca9 c">✓</span>':b.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 let ehNovoA=(idxBloco===0 && ordem.indexOf(a)===0);
 let ehNovoB=(idxBloco===0 && ordem.indexOf(b)===0);
-return '<div class="par-num"><div class="bola9 '+cor(b.n)+' '+(ehNovoB?'novo':'')+'">'+b.n+mB+'</div><div class="bola9 '+cor(a.n)+' '+(ehNovoA?'novo':'')+'">'+a.n+mA+'</div></div>';
+return '<div class="par-num"><div class="bola9 '+cor(a.n)+' '+(ehNovoA?'novo':'')+'">'+a.n+mA+'</div><div class="bola9 '+cor(b.n)+' '+(ehNovoB?'novo':'')+'">'+b.n+mB+'</div></div>';
 }
 }).join('');
 html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+paresHtml+'</div></div>';

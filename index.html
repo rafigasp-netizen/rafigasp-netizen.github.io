@@ -123,7 +123,7 @@ body{touch-action:pan-x pan-y}
 .diag-seq{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
 .seq-bola{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #fff;position:relative}
 .seq-bola.red{background:#C62828}.seq-bola.black{background:#2b2e35}.seq-bola.green{background:#2E7D32}
-/* === 9 EM 9 EM LINHA - 1,2,3,4,5,6,7,8,9 === */
+/* === 9 EM 9 - NOVO SEMPRE EM CIMA NA ESQUERDA === */
 .linhas9{display:flex;flex-direction:column;gap:10px}
 .linha9{background:#111;border:2px solid #333;border-radius:10px;padding:12px 14px;font-size:18px;font-weight:900;line-height:1.6;word-break:break-word}
 .linha9.atual{border:3px solid #00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.4)}
@@ -132,6 +132,7 @@ body{touch-action:pan-x pan-y}
 .num9.red{color:#FF8888}
 .num9.black{color:#fff}
 .num9.green{color:#00FF00}
+.num9.novo{color:#00E5FF}
 .marca9{font-size:16px;font-weight:900}
 .marca9.c{color:#00FF00}
 .marca9.x{color:#FF0000}
@@ -205,7 +206,7 @@ function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-
 function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
-if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' linha(s) de 9'; return; }
+if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' linha(s) de 9 - novo em cima'; return; }
 if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); resumo.innerText=histClique.length+' números no total - salvo no celular'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
@@ -215,19 +216,23 @@ html+=montarParesHTML(itens,'hist-sep-num');
 html+='</div></div>'; });
 html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular';
 }
-// === ABA PIE CHART - LINHAS DE 9: 1,2,3,4,5,6,7,8,9 ===
+// === ABA PIE CHART - NOVO SEMPRE EM CIMA NA ESQUERDA, EMPURRANDO PRA BAIXO ===
 function montarPieHTML(){
+let total=histClique.length;
+// Inverte tudo: mais novo primeiro
+let invertido=[];
+for(let i=total-1;i>=0;i--){ invertido.push({n:histClique[i], idx:i}); }
 let html='<div class="linhas9">';
-for(let i=0;i<histClique.length;i+=9){
-let linha=histClique.slice(i,i+9);
+for(let i=0;i<invertido.length;i+=9){
+let linha=invertido.slice(i,i+9);
 let travada=linha.length===9;
-let ehAtual=(i+9>=histClique.length) && !travada;
+let ehAtual=(i===0);
 let classe=travada?' travada':(ehAtual?' atual':'');
-let partes=linha.map((n,idx)=>{
-let idxGlobal=i+idx;
-let r=resultadosAzul[idxGlobal]||'';
+let partes=linha.map((o,idx)=>{
+let r=resultadosAzul[o.idx]||'';
 let marca=r==='CERTO'?'<span class="marca9 c">✓</span>':r==='ERRO'?'<span class="marca9 x">✕</span>':'<span class="marca9 n">-</span>';
-return '<span class="num9 '+cor(n)+'">'+n+' '+marca+'</span>';
+let ehNovo=(i===0 && idx===0);
+return '<span class="num9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+' '+marca+'</span>';
 }).join(', ');
 html+='<div class="linha9'+classe+'">'+partes+'</div>';
 }

@@ -123,12 +123,12 @@ body{touch-action:pan-x pan-y}
 .diag-seq{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
 .seq-bola{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #fff;position:relative}
 .seq-bola.red{background:#C62828}.seq-bola.black{background:#2b2e35}.seq-bola.green{background:#2E7D32}
-/* === PIE CHART - IGUAL NUMBERS: 2 BOLINHAS NA PILULA === */
+/* === PIE CHART - 9 EM 9, PILULAS LADO A LADO === */
 .linhas9{display:flex;flex-direction:column;gap:12px}
 .linha9{background:#111;border:2px solid #333;border-radius:10px;padding:12px}
 .linha9.atual{border:3px solid #00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.4)}
 .linha9.travada{border:2px solid #00FF00}
-.linha9-pares{display:flex;flex-direction:column;gap:6px;align-items:center}
+.linha9-pares{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .bola9{width:38px;height:38px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative;flex-shrink:0;color:#fff}
 .bola9.red{background:#C62828}
 .bola9.black{background:#2b2e35}
@@ -217,7 +217,6 @@ html+=montarParesHTML(itens,'hist-sep-num');
 html+='</div></div>'; });
 html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular';
 }
-// === PIE CHART - IGUAL NUMBERS: 2 BOLINHAS NA PILULA, 9 POR BLOCO ===
 function montarPieHTML(){
 let blocos=[];
 for(let i=0;i<histClique.length;i+=9){

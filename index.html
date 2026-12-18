@@ -123,7 +123,7 @@ body{touch-action:pan-x pan-y}
 .diag-seq{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
 .seq-bola{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;border:2px solid #fff;position:relative}
 .seq-bola.red{background:#C62828}.seq-bola.black{background:#2b2e35}.seq-bola.green{background:#2E7D32}
-/* === PIE CHART - 9 EM 9, ORDEM 3,2,1, PILULAS LADO A LADO - SEM DIAGRAMS === */
+/* === PIE CHART + DIAGRAMS - MESMOS NUMEROS, 9 EM 9, ORDEM 3,2,1 === */
 .linhas9{display:flex;flex-direction:column;gap:12px}
 .linha9{background:#111;border:2px solid #333;border-radius:10px;padding:12px}
 .linha9.atual{border:3px solid #00E5FF;box-shadow:0 0 10px rgba(0,229,255,0.4)}
@@ -178,7 +178,7 @@ body{touch-action:pan-x pan-y}
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
 <div class="hist-stat">
 <div class="hist-stat-top"><div class="hist-stat-titulo">Statistics - Separado por Coluna</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
-<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
+<div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
 <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
 <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
 </div>
@@ -203,11 +203,12 @@ return '<div class="par-num"><div class="'+classeNum+' '+cor(b.n)+'">'+b.n+mB+'<
 }
 }).join('');
 }
-function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-aba').forEach(e=>e.classList.remove('ativo')); if(aba==='pie') document.getElementById('abaPie').classList.add('ativo'); if(aba==='nums') document.getElementById('abaNums').classList.add('ativo'); renderHistConteudo(); }
+function trocarAbaHist(aba){ abaHistAtual=aba; document.querySelectorAll('.hist-aba').forEach(e=>e.classList.remove('ativo')); if(aba==='pie') document.getElementById('abaPie').classList.add('ativo'); if(aba==='diag') document.getElementById('abaDiag').classList.add('ativo'); if(aba==='nums') document.getElementById('abaNums').classList.add('ativo'); renderHistConteudo(); }
 function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
 if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
+if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); resumo.innerText=histClique.length+' números no total - mesmos números de Numbers e Pie Chart'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
 let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
@@ -216,7 +217,7 @@ html+=montarParesHTML(itens,'hist-sep-num');
 html+='</div></div>'; });
 html+='</div>';grid.innerHTML=html;resumo.innerText=histClique.length+' números no total - salvo no celular';
 }
-// === PIE CHART - 9 EM 9 NA ORDEM 3,2,1 - NOVO NA FRENTE EMPURRANDO ===
+// === PIE CHART - 9 EM 9 NA ORDEM 3,2,1 ===
 function montarPieHTML(){
 let blocos=[];
 for(let i=0;i<histClique.length;i+=9){
@@ -252,6 +253,16 @@ html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+paresHtml+'</di
 });
 html+='</div>';
 return html;
+}
+// === DIAGRAMS - MESMOS NUMEROS QUE VEM PRA NUMBERS / PIE CHART, VAO PRA CA TAMBEM ===
+function montarDiagHTML(){
+let grupos=agruparPorCol();
+let linhas=[['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].map(([chave,titulo])=>{
+let itens=grupos[chave]||[];let c=itens.filter(x=>x.r==='CERTO').length;let e=itens.filter(x=>x.r==='ERRO').length;let tot=c+e||1;
+return '<div class="diag-linha"><div class="diag-label">'+titulo+'</div><div class="diag-barra"><div class="diag-fill-c" style="width:'+(c/tot*100)+'%"></div><div class="diag-fill-e" style="width:'+(e/tot*100)+'%"></div></div><div style="width:80px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></div></div>';
+}).join('');
+let totalC=resultadosAzul.filter(r=>r==='CERTO').length; let totalE=resultadosAzul.filter(r=>r==='ERRO').length;
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Diagrams - Acertos por Coluna</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - Mesmos números de Numbers / Pie Chart</b><div style="color:#888;font-size:11px;margin:6px 0">Todo número que vem pra Numbers vem pra cá também - 9 em 9, ordem 3,2,1</div>'+montarPieHTML()+'</div>';
 }
 function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }

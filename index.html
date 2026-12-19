@@ -337,9 +337,11 @@ let ehAtual=idxLinha===0 && !travada;
 let classe=travada?' travada':(ehAtual?' atual':'');
 let trios=[];
 for(let i=0;i<linha9.length;i+=3){ trios.push(linha9.slice(i,i+3)); }
+// CORRECAO FINAL: mostra na ordem que voce digitou. Sem inverter trios e sem inverter dentro do trio.
+// Ex: digitou 29, 35, 22, 18, 24 -> mostra (8) [29 35 22] [18 24 ...] - ultimo numero fica no fim, nao vai pra ontem
 let triosHtml=trios.map((trio)=>{
 let travadoTrio=trio.length===3;
-let trioMostra=[...trio].reverse();
+let trioMostra=[...trio];
 let bolas=trioMostra.map((o)=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 let ehNovo=(idxLinha===0 && o.idx===marcados[marcados.length-1].idx);
@@ -361,7 +363,7 @@ let itens=grupos[chave]||[];let c=itens.filter(x=>x.r==='CERTO').length;let e=it
 return '<div class="diag-linha"><div class="diag-label">'+titulo+'</div><div class="diag-barra"><div class="diag-fill-c" style="width:'+(c/tot*100)+'%"></div><div class="diag-fill-e" style="width:'+(e/tot*100)+'%"></div></div><div style="width:80px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></div></div>';
 }).join('');
 let totalC=resultadosAzul.filter(r=>r==='CERTO').length; let totalE=resultadosAzul.filter(r=>r==='ERRO').length;
-return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎅 Diagrams - Acertos por Coluna 🎄</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 3 trios de 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: (4) [3 2 1] [3 2 1] [3 2 1] - 4 é o gatilho - 1ª VERDE, 2ª AMARELO, 3ª VERMELHO - se acertar para de piscar e espera completar os 3 - fechou 3 trios TRAVA, PAUSA e espera próximo número. Ex: saiu 30 vira (30) e manda COL 1/3</div>'+montarPieMarcadosHTML()+'</div>';
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎅 Diagrams - Acertos por Coluna 🎄</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - (GATILHO) + 3 trios de 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: (8) [29 35 22] [18 24 ...] - na ordem que voce digitou - 1ª VERDE, 2ª AMARELO, 3ª VERMELHO - se acertar para de piscar e espera completar os 3 - fechou 3 trios TRAVA, PAUSA e espera próximo número. Ex: saiu 30 vira (30) e manda COL 1/3</div>'+montarPieMarcadosHTML()+'</div>';
 }
 function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
@@ -413,7 +415,6 @@ return false;
 }
 function processarAzul(n){
 let col=colunaDe(n);
-// PAUSADO: esperando próximo número. Se for par, vira novo gatilho na hora. Ex: 30 -> (30) COL 1/3
 if(pausadoEsperandoProximo){
   if(ehPar(n) && MAPA_AZUL[n]){
     gatilhoAtual=n; gatilhosPorLinha.push(n); numeroTravado=n;
@@ -421,7 +422,6 @@ if(pausadoEsperandoProximo){
     pausadoEsperandoProximo=false; esperandoNovoGatilho=false;
     resultadosAzul.push(''); apostaDeCada.push('');
   } else {
-    // Número ímpar ou 0: continua pausado, só registra, não joga
     resultadosAzul.push(''); apostaDeCada.push('');
   }
   salvarAzul(); return '';
@@ -624,7 +624,6 @@ function pick(n){
       }
     }
   }
-  // COMPLETOU 9 = TRAVA + PAUSA e espera próximo número. Ex: saiu 30 -> (30) COL 1/3
   if((res==='CERTO'||res==='ERRO') && marcadosApos.length>0 && marcadosApos.length%9===0 && marcadosApos.length%3===0){
     if(apostaAzul.length===0 && apostaPendente.length===0){
       pausadoEsperandoProximo=true; esperandoNovoGatilho=false; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; numeroTravado=null; apostaDaLinha=[];

@@ -7,13 +7,26 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0a0f1a">
-<title>RAFIGASP PREMIUM - PAISAGEM</title>
+<title>RAFIGASP NATAL - PAISAGEM</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0}
 html,body{background:#0a0f1a;color:#fff;height:100%;overflow:hidden}
 body{touch-action:pan-x pan-y}
 #wrap{width:100%;height:100vh;height:100dvh;overflow:auto;-webkit-overflow-scrolling:touch}
 #app{width:100%;height:100%;min-height:100%;display:flex;flex-direction:column;padding:5px;gap:5px;transform-origin:top left;will-change:transform}
+.neve{position:fixed;top:-20px;z-index:9999;pointer-events:none;animation:cairNeve linear infinite;font-size:18px;opacity:0.9}
+@keyframes cairNeve{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0.3}}
+.pisca-natal{position:fixed;top:0;left:0;right:0;height:6px;z-index:9998;display:flex;justify-content:space-around;pointer-events:none}
+.pisca-natal span{width:10px;height:10px;border-radius:50%;animation:piscaNatal 1s infinite alternate}
+.pisca-natal span:nth-child(1){background:#FF0000}.pisca-natal span:nth-child(2){background:#00FF00;animation-delay:0.2s}.pisca-natal span:nth-child(3){background:#FFFF00;animation-delay:0.4s}.pisca-natal span:nth-child(4){background:#00E5FF;animation-delay:0.6s}.pisca-natal span:nth-child(5){background:#FF00FF;animation-delay:0.8s}.pisca-natal span:nth-child(6){background:#FF0000;animation-delay:0.1s}.pisca-natal span:nth-child(7){background:#00FF00;animation-delay:0.3s}.pisca-natal span:nth-child(8){background:#FFFF00;animation-delay:0.5s}.pisca-natal span:nth-child(9){background:#00E5FF;animation-delay:0.7s}.pisca-natal span:nth-child(10){background:#FF00FF;animation-delay:0.9s}
+@keyframes piscaNatal{0%{opacity:0.2;box-shadow:0 0 2px #fff}100%{opacity:1;box-shadow:0 0 12px #fff}}
+#santaOverlay{display:none;position:fixed;inset:0;z-index:9999;align-items:center;justify-content:center;flex-direction:column;pointer-events:none}
+#santaOverlay.mostrar{display:flex}
+.santa-dancando{font-size:110px;animation:dancaSanta 0.5s infinite alternate;line-height:1;filter:drop-shadow(0 0 20px rgba(255,255,255,0.8))}
+@keyframes dancaSanta{0%{transform:rotate(-15deg) translateY(0) scale(1)}50%{transform:rotate(15deg) translateY(-20px) scale(1.1)}100%{transform:rotate(-15deg) translateY(0) scale(1)}}
+.santa-texto{background:#FF0000;color:#fff;padding:12px 24px;border-radius:20px;font-size:24px;font-weight:900;border:3px solid #fff;box-shadow:0 0 20px #FF0000;animation:piscarSanta 0.4s infinite alternate;text-align:center;line-height:1.2}
+@keyframes piscarSanta{0%{transform:scale(1)}100%{transform:scale(1.08)}}
+.santa-confete{font-size:30px;animation:dancaSanta 0.4s infinite alternate}
 .topo{display:flex;gap:5px;align-items:center;height:82px;flex-shrink:0}
 .zoomBtn{width:38px;height:44px;background:#000;color:#D4AF37;border:2px solid #D4AF37;border-radius:8px;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .zoomInfo{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#000;border:2px solid #D4AF37;color:#D4AF37;padding:6px 14px;border-radius:20px;font-size:12px;z-index:100;display:none}
@@ -144,6 +157,7 @@ body{touch-action:pan-x pan-y}
 .bola9.green{background:#2E7D32}
 .bola9.vazio{background:transparent!important;border:2px dashed #555!important;color:#555}
 .bola9.novo{border:3px solid #00E5FF;box-shadow:0 0 10px #00E5FF}
+.bola-gatilho{width:38px;height:38px;border-radius:8px;border:3px solid #D4AF37;background:#111;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;position:relative;flex-shrink:0;color:#D4AF37}
 .marca9{position:absolute;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #000;z-index:2}
 .marca9.c{background:#00FF00;color:#000}
 .marca9.x{background:#FF0000;color:#fff}
@@ -152,27 +166,30 @@ body{touch-action:pan-x pan-y}
 .tentativa-badge.t2{background:#FFFF00;color:#000}
 .tentativa-badge.t3{background:#FF0000;color:#fff}
 .tentativa-badge.espera{background:#888;color:#000}
+.tentativa-badge.gatilho{background:#D4AF37;color:#000}
 </style>
 </head>
 <body>
-<div id="virar"><span style="font-size:60px">🔄</span><b style="font-size:22px;color:#D4AF37">VIRE O CELULAR</b><p style="color:#aaa;font-size:13px">Esse modelo é em PAISAGEM.<br>Vire o celular deitado para usar igual a foto.</p><button onclick="document.getElementById('virar').style.display='none'" style="background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900">USAR ASSIM MESMO</button></div>
+<div class="pisca-natal"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div id="santaOverlay"><div class="santa-confete">🎄 🎁 ⭐ 🎄 🎁 ⭐</div><div class="santa-dancando">🎅</div><div class="santa-texto">🎉 PARABÉNS JOGADOR! 🎉<br><span style="font-size:14px">VOCÊ ACERTOU! 🎄</span></div><div class="santa-confete">🎁 ⭐ 🎄 🎁 ⭐ 🎄</div></div>
+<div id="virar"><span style="font-size:60px">🎅</span><b style="font-size:22px;color:#D4AF37">VIRE O CELULAR 🎄</b><p style="color:#aaa;font-size:13px">Esse modelo é em PAISAGEM.<br>Vire o celular deitado para usar igual a foto.</p><button onclick="document.getElementById('virar').style.display='none'" style="background:#D4AF37;color:#000;border:0;padding:12px 20px;border-radius:10px;font-weight:900">USAR ASSIM MESMO 🎅</button></div>
 <div id="wrap"><div id="app">
 <div class="topo">
 <div class="zoomBtn" onclick="zoomMenos(event)">🔍-</div>
 <div class="quadrado-azul" id="quadradoAzul" onclick="trocarModoLista()"><div id="jogarBox"></div><div id="histTopo"></div></div>
-<button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU</button>
+<button class="btn-mesa" id="btnMesa" onclick="abrirPista()">🎡 ROLETA<br>EUROPEU 🎄</button>
 <div class="zoomBtn" onclick="zoomMais(event)">🔍+</div>
 <button class="btn-voltar" onclick="limparTudo()">🗑️ LIMPAR</button>
 <div class="zoomBtn" onclick="telaCheia(event)">⛶</div>
 </div>
 <div class="meio">
-<div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO<small id="histQtd">0 números</small></button></div>
-<div class="mesa"><div class="marca-dagua"><b>RAFIGASP</b><span>COACH DA ROLETA</span></div><div class="grid-mesa" id="gridMesa"></div></div>
+<div class="col-esq"><div class="btn-remover" onclick="removerUltimo()">◀ Remover<br>último número</div><div id="colEsq"></div><button class="btn-historico" onclick="abrirHistorico()">📋 HISTÓRICO 🎅<small id="histQtd">0 números</small></button></div>
+<div class="mesa"><div class="marca-dagua"><b>RAFIGASP 🎄</b><span>COACH DA ROLETA</span></div><div class="grid-mesa" id="gridMesa"></div></div>
 </div>
 </div></div>
 <div class="zoomInfo" id="zoomInfo"></div>
 <div id="pistaOverlay">
-<div class="pista-titulo">European Roulette</div>
+<div class="pista-titulo">🎅 European Roulette 🎄</div>
 <div class="pista">
 <div class="pista-top" id="pistaTop"></div>
 <div class="pista-meio">
@@ -191,7 +208,7 @@ body{touch-action:pan-x pan-y}
 </div>
 <div id="historicoOverlay" onclick="if(event.target===this)fecharHistorico()">
 <div class="hist-stat">
-<div class="hist-stat-top"><div class="hist-stat-titulo">Statistics - Separado por Coluna</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
+<div class="hist-stat-top"><div class="hist-stat-titulo">🎅 Statistics - Separado por Coluna 🎄</div><div class="hist-stat-fechar" onclick="fecharHistorico()">✕</div></div>
 <div class="hist-abas"><div class="hist-aba" id="abaPie" onclick="trocarAbaHist('pie')">Pie Chart</div><div class="hist-aba" id="abaDiag" onclick="trocarAbaHist('diag')">Diagrams</div><div class="hist-aba ativo" id="abaNums" onclick="trocarAbaHist('nums')">Numbers</div></div>
 <div class="hist-grid"><div id="histNumbersGrid"></div><div id="histResumo" style="text-align:center;color:#888;font-size:12px;margin-top:12px"></div></div>
 <div class="hist-stat-rodape"><button class="btn-hist-voltar" onclick="fecharHistorico()">⬅ VOLTAR PRA MESA</button><button class="btn-hist-limpar" onclick="limparTudo();fecharHistorico()">🗑️ LIMPAR</button></div>
@@ -199,6 +216,9 @@ body{touch-action:pan-x pan-y}
 </div>
 <script>
 let abaHistAtual='nums';
+function mostrarSanta(){ let s=document.getElementById('santaOverlay'); s.classList.add('mostrar'); setTimeout(()=>{ s.classList.remove('mostrar'); },2500); }
+function criarNeve(){ for(let i=0;i<18;i++){ let f=document.createElement('div'); f.className='neve'; f.innerText=['❄','❄️','🎄','⭐'][Math.floor(Math.random()*4)]; f.style.left=(Math.random()*100)+'vw'; f.style.animationDuration=(4+Math.random()*5)+'s'; f.style.animationDelay=(Math.random()*5)+'s'; f.style.fontSize=(12+Math.random()*14)+'px'; document.body.appendChild(f); } }
+criarNeve();
 function telaCheia(e){ e&&e.stopPropagation(); if(!document.fullscreenElement){ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); } else { document.exitFullscreen&&document.exitFullscreen(); } }
 function montarParesHTML(itens,classeNum){
 let pares=[];
@@ -222,7 +242,7 @@ function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
 if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
-if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=m.length+' números marcados - só os que estão no Numbers - trio trava, mais novo na frente'; return; }
+if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=m.length+' números marcados - GATILHO + 3 trios de 3 = 9 trava e desce pra nova linha'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
 let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
@@ -265,6 +285,7 @@ if(esperarProximoConjunto) return '';
 if(trioAtualTemAcerto()) return '';
 if(fechandoAposZero) return '';
 if(fechandoApos3Erros) return '';
+if(esperandoNovoGatilho) return '';
 let t=getTentativaAtual();
 if(apostaPendente.length>0 && apostaAzul.length===0) return 'piscar-verde';
 if(t===1) return 'piscar-verde';
@@ -309,28 +330,30 @@ return html;
 }
 function montarPieMarcadosHTML(){
 let marcados=getNumerosMarcados();
-if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Quando marcar lá no Numbers, marca aqui também.</div>';
-let trios=[];
-for(let i=0;i<marcados.length;i+=3){ trios.push(marcados.slice(i,i+3)); }
-let triosOrdem=[...trios].reverse();
-let linhas=[];
-for(let i=0;i<triosOrdem.length;i+=3){ linhas.push(triosOrdem.slice(i,i+3)); }
+if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar a linha.</div>';
+let linhas9=[];
+for(let i=0;i<marcados.length;i+=9){ linhas9.push(marcados.slice(i,i+9)); }
+let linhasOrdem=[...linhas9].reverse();
 let html='<div class="linhas9">';
-linhas.forEach((linhaTrios, idxLinha)=>{
-let todosTravados=linhaTrios.every(t=>t.length===3);
-let ehAtual=idxLinha===0 && !todosTravados;
-let classe=todosTravados?' travada':(ehAtual?' atual':'');
-let triosHtml=linhaTrios.map((trio)=>{
-let travado=trio.length===3;
+linhasOrdem.forEach((linha9, idxLinha)=>{
+let travada=linha9.length===9;
+let ehAtual=idxLinha===0 && !travada;
+let classe=travada?' travada':(ehAtual?' atual':'');
+let trios=[];
+for(let i=0;i<linha9.length;i+=3){ trios.push(linha9.slice(i,i+3)); }
+let triosHtml=trios.map((trio)=>{
+let travadoTrio=trio.length===3;
 let trioMostra=[...trio].reverse();
 let bolas=trioMostra.map((o)=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 let ehNovo=(idxLinha===0 && o.idx===marcados[marcados.length-1].idx);
 return '<div class="bola9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="par-num'+(travado?' travado':'')+'">'+bolas+'</div>';
+return '<div class="par-num'+(travadoTrio?' travado':'')+'">'+bolas+'</div>';
 }).join('');
-html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+triosHtml+'</div></div>';
+let gatilho = gatilhosPorLinha[linhas9.length-1-idxLinha];
+let gatilhoHtml = gatilho!==undefined && gatilho!==null ? '<div class="bola-gatilho" title="Gatilho">['+gatilho+']</div>' : '';
+html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+gatilhoHtml+triosHtml+'</div></div>';
 });
 html+='</div>';
 return html;
@@ -342,7 +365,7 @@ let itens=grupos[chave]||[];let c=itens.filter(x=>x.r==='CERTO').length;let e=it
 return '<div class="diag-linha"><div class="diag-label">'+titulo+'</div><div class="diag-barra"><div class="diag-fill-c" style="width:'+(c/tot*100)+'%"></div><div class="diag-fill-e" style="width:'+(e/tot*100)+'%"></div></div><div style="width:80px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></div></div>';
 }).join('');
 let totalC=resultadosAzul.filter(r=>r==='CERTO').length; let totalE=resultadosAzul.filter(r=>r==='ERRO').length;
-return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Diagrams - Acertos por Coluna</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - Só os números que estão no Numbers - Junto de 3 em 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Juntou 3 trava, próximo número empurra o conjunto - dentro do trio o mais novo fica na frente, igual 3,2,1</div>'+montarPieMarcadosHTML()+'</div>';
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎅 Diagrams - Acertos por Coluna 🎄</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - [GATILHO] + 3 trios de 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: [4] [3 2 1] [3 2 1] [3 2 1] - 4 é o gatilho - acertou para de piscar e preenche o trio - fechou 3 trios trava e desce pra nova linha esperando o próximo gatilho</div>'+montarPieMarcadosHTML()+'</div>';
 }
 function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
@@ -375,13 +398,17 @@ let esperarProximoConjunto = localStorage.getItem('esperarProximoConjunto')==='1
 let ultimaAposta = JSON.parse(localStorage.getItem('ultimaAposta')||'[]');
 let fechandoAposZero = localStorage.getItem('fechandoAposZero')==='1';
 let fechandoApos3Erros = localStorage.getItem('fechandoApos3Erros')==='1';
-function salvarAzul(){ localStorage.setItem('numeroTravado', numeroTravado===null?'':String(numeroTravado)); localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); localStorage.setItem('esperarProximoConjunto', esperarProximoConjunto?'1':'0'); localStorage.setItem('ultimaAposta',JSON.stringify(ultimaAposta)); localStorage.setItem('fechandoAposZero', fechandoAposZero?'1':'0'); localStorage.setItem('fechandoApos3Erros', fechandoApos3Erros?'1':'0'); }
+let esperandoNovoGatilho = localStorage.getItem('esperandoNovoGatilho')==='1';
+let gatilhosPorLinha = JSON.parse(localStorage.getItem('gatilhosPorLinha')||'[]');
+let gatilhoAtual = localStorage.getItem('gatilhoAtual') ? parseInt(localStorage.getItem('gatilhoAtual')) : null;
+function salvarAzul(){ localStorage.setItem('numeroTravado', numeroTravado===null?'':String(numeroTravado)); localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); localStorage.setItem('esperarProximoConjunto', esperarProximoConjunto?'1':'0'); localStorage.setItem('ultimaAposta',JSON.stringify(ultimaAposta)); localStorage.setItem('fechandoAposZero', fechandoAposZero?'1':'0'); localStorage.setItem('fechandoApos3Erros', fechandoApos3Erros?'1':'0'); localStorage.setItem('esperandoNovoGatilho', esperandoNovoGatilho?'1':'0'); localStorage.setItem('gatilhosPorLinha', JSON.stringify(gatilhosPorLinha)); localStorage.setItem('gatilhoAtual', gatilhoAtual===null?'':String(gatilhoAtual)); }
 function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
 function ehColunaParaJogar(n){
 if(esperarProximoConjunto) return false;
 if(trioAtualTemAcerto()) return false;
 if(fechandoAposZero) return false;
 if(fechandoApos3Erros) return false;
+if(esperandoNovoGatilho) return false;
 let c=colunaDe(n); if(c===0) return false;
 if(apostaAzul.includes(c)) return true;
 if(apostaPendente.includes(c)) return true;
@@ -416,6 +443,16 @@ if((trioAtualTemAcerto() || fechandoAposZero || fechandoApos3Erros) && apostaAzu
   apostaDeCada.push('');
   salvarAzul(); return '';
 }
+if(esperandoNovoGatilho && apostaAzul.length===0 && apostaPendente.length===0){
+  if(ehPar(n) && MAPA_AZUL[n]){
+    gatilhoAtual=n; gatilhosPorLinha.push(n); numeroTravado=n;
+    apostaPendente=[...MAPA_AZUL[n]]; errosPendente=0; esperandoNovoGatilho=false;
+    resultadosAzul.push(''); apostaDeCada.push('');
+  } else {
+    resultadosAzul.push(''); apostaDeCada.push('');
+  }
+  salvarAzul(); return '';
+}
 if(apostaAzul.length>0){
   let apostaAnterior=[...apostaAzul];
   let resultado=(col!==0 && apostaAzul.includes(col))?'CERTO':'ERRO';
@@ -430,7 +467,6 @@ if(apostaAzul.length>0){
     if(!esperarProximoConjunto) ultimaAposta=[];
   }
   else {
-    // 3 ERROS SEGUIDOS = para de piscar, so marca pra fechar os 3
     if(errosSeguidos>=3){
       ultimaAposta=[...apostaAnterior];
       apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
@@ -457,7 +493,6 @@ if(apostaPendente.length>0){
     let errosSeguidos=contarErrosSeguidosApos('ERRO');
     resultadosAzul.push('ERRO');
     apostaDeCada.push(apostaPendente.join('/'));
-    // Se ja for o 3o erro seguido, para de piscar
     if(errosSeguidos>=3){
       ultimaAposta=[...apostaPendente];
       apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
@@ -477,6 +512,12 @@ if(esperarProximoConjunto && !fechandoAposZero && !fechandoApos3Erros){
   salvarAzul(); return '';
 }
 if(ehPar(n) && MAPA_AZUL[n]){
+  if(gatilhosPorLinha.length===0 || getNumerosMarcados().length%9===0){
+    if(getNumerosMarcados().length>0 && getNumerosMarcados().length%9===0 && gatilhosPorLinha.length>0){
+    } else {
+      gatilhoAtual=n; gatilhosPorLinha.push(n);
+    }
+  }
   apostaPendente=[...MAPA_AZUL[n]];
   numeroTravado=n;
   errosPendente=0;
@@ -536,7 +577,7 @@ function fecharPista(){ document.getElementById('pistaOverlay').classList.remove
 function fecharPistaEAplicar(){ fecharPista(); render(); }
 let histClique=JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
 let undoStack=[];
-function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,numeroTravado,amarelosCongelados:[],laranjasFixos:[],ultimoCongelado,esperarProximoConjunto,ultimaAposta:[...ultimaAposta],fechandoAposZero,fechandoApos3Erros})); if(undoStack.length>100) undoStack.shift(); }
+function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,numeroTravado,amarelosCongelados:[],laranjasFixos:[],ultimoCongelado,esperarProximoConjunto,ultimaAposta:[...ultimaAposta],fechandoAposZero,fechandoApos3Erros,esperandoNovoGatilho,gatilhosPorLinha:[...gatilhosPorLinha],gatilhoAtual})); if(undoStack.length>100) undoStack.shift(); }
 function render(){
 let crono=[...histClique];let marcas=calcularMarcas(crono);
 let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
@@ -545,21 +586,21 @@ let jogarBox=document.getElementById('jogarBox');
 let histTopo=document.getElementById('histTopo');
 let t=getTentativaAtual();
 let jaAcertouTrio=trioAtualTemAcerto();
-let badge=(esperarProximoConjunto||jaAcertouTrio||fechandoAposZero||fechandoApos3Erros)?'<span class="tentativa-badge espera">FECHANDO OS 3 - SEM PISCAR</span>':(apostaPendente.length>0?'<span class="tentativa-badge t1">1ª TENTATIVA - VERDE</span>':t===1?'<span class="tentativa-badge t1">1ª TENTATIVA - VERDE</span>':t===2?'<span class="tentativa-badge t2">2ª TENTATIVA - AMARELO</span>':'<span class="tentativa-badge t3">3ª TENTATIVA - VERMELHO</span>');
+let badge=esperandoNovoGatilho?'<span class="tentativa-badge gatilho">🎅 ESPERANDO NOVO GATILHO</span>':(esperarProximoConjunto||jaAcertouTrio||fechandoAposZero||fechandoApos3Erros)?'<span class="tentativa-badge espera">FECHANDO OS 3 - SEM PISCAR</span>':(apostaPendente.length>0?'<span class="tentativa-badge t1">1ª TENTATIVA - VERDE</span>':t===1?'<span class="tentativa-badge t1">1ª TENTATIVA - VERDE</span>':t===2?'<span class="tentativa-badge t2">2ª TENTATIVA - AMARELO</span>':'<span class="tentativa-badge t3">3ª TENTATIVA - VERMELHO</span>');
 if(numeroTravado===null){
-  jogarBox.innerHTML='<div class="jogar-sem">DIGITE 1º NÚMERO PAR</div>';
+  jogarBox.innerHTML=esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
 } else {
   let cols = MAPA_AZUL[numeroTravado] ? 'COL '+MAPA_AZUL[numeroTravado].join('/') : ((apostaAzul.length>0||apostaPendente.length>0) ? 'COL '+(apostaAzul.length>0?apostaAzul.join('/'):apostaPendente.join('/')) : 'COL -');
-  jogarBox.innerHTML='<div class="jogar-num">'+numeroTravado+'</div><div class="jogar-col"><b>'+cols+'</b></div>';
+  jogarBox.innerHTML='<div class="jogar-num">['+numeroTravado+']</div><div class="jogar-col"><b>'+cols+'</b></div>';
   let h = historicoDoNumero(numeroTravado);
   if(h.length===0){
-    histTopo.innerHTML='<div class="hist-topo-titulo">DEPOIS DO '+numeroTravado+' - '+badge+'</div><div class="hist-topo-vazio">Sem histórico do '+numeroTravado+' ainda</div>';
+    histTopo.innerHTML='<div class="hist-topo-titulo">GATILHO ['+numeroTravado+'] - '+badge+'</div><div class="hist-topo-vazio">Sem histórico do '+numeroTravado+' ainda</div>';
   } else {
     let certos = h.filter(x=>x.acertou).length;
     let erros = h.length - certos;
     let chips = h.slice(-5).reverse().map(x=>'<span class="hist-chip '+(x.acertou?'certo':'erro')+'">'+x.prox+(x.acertou?' ✓':' ✕')+'</span>').join('');
-    histTopo.innerHTML='<div class="hist-topo-titulo">DEPOIS DO '+numeroTravado+' - '+certos+'✓ '+erros+'✕ - '+badge+'</div><div class="hist-topo-chips">'+chips+'</div>';
+    histTopo.innerHTML='<div class="hist-topo-titulo">GATILHO ['+numeroTravado+'] - '+certos+'✓ '+erros+'✕ - '+badge+'</div><div class="hist-topo-chips">'+chips+'</div>';
   }
 }
 document.getElementById('histQtd').innerText=histClique.length+' números';
@@ -567,7 +608,7 @@ let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
 let colDasLinhas=[3,2,1];
 let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
-linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' '+classePiscar():''); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if((apostaAzul.includes(colDasLinhas[idxLinha])||apostaPendente.includes(colDasLinhas[idxLinha])) && !esperarProximoConjunto && !jaAcertouTrio && !fechandoAposZero && !fechandoApos3Erros) t2.classList.add(classePiscar()); t2.innerText='2 to 1'; grid.appendChild(t2); });
+linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' '+classePiscar():''); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if((apostaAzul.includes(colDasLinhas[idxLinha])||apostaPendente.includes(colDasLinhas[idxLinha])) && !esperarProximoConjunto && !jaAcertouTrio && !fechandoAposZero && !fechandoApos3Erros && !esperandoNovoGatilho) t2.classList.add(classePiscar()); t2.innerText='2 to 1'; grid.appendChild(t2); });
 if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
 }
 function pick(n){
@@ -575,7 +616,9 @@ function pick(n){
   let tinhaApostaAntes = (apostaAzul.length>0 || apostaPendente.length>0);
   let apostaAntesDoZero = apostaAzul.length>0 ? [...apostaAzul] : (apostaPendente.length>0 ? [...apostaPendente] : []);
   ultimoCongelado = n;
-  processarAzul(n); histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+  let res = processarAzul(n);
+  histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
+  if(res==='CERTO'){ mostrarSanta(); }
   if(n===0 && tinhaApostaAntes){
     ultimaAposta = [...apostaAntesDoZero];
     apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
@@ -584,14 +627,20 @@ function pick(n){
     else { esperarProximoConjunto=false; fechandoAposZero=false; ultimaAposta=[]; }
     salvarAzul();
   }
-  if((esperarProximoConjunto || fechandoAposZero || fechandoApos3Erros) && getNumerosMarcados().length%3===0){ esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; fechandoApos3Erros=false; salvarAzul(); }
+  if(getNumerosMarcados().length>0 && getNumerosMarcados().length%9===0 && getNumerosMarcados().length%3===0){
+    if(apostaAzul.length===0 && apostaPendente.length===0){
+      esperandoNovoGatilho=true; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; fechandoApos3Erros=false; numeroTravado=null;
+      salvarAzul();
+    }
+  }
+  if((esperarProximoConjunto || fechandoAposZero || fechandoApos3Erros) && getNumerosMarcados().length%3===0 && !esperandoNovoGatilho){ esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; fechandoApos3Erros=false; salvarAzul(); }
   render();
 }
 function removerUltimo(){
 if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaDeCada.pop(); apostaAzul=[]; apostaPendente=[]; errosPendente=0; salvarAzul(); }
-else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; apostaPendente=[...(s.apostaPendente||[])]; errosPendente=s.errosPendente||0; numeroTravado=s.numeroTravado; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=s.ultimoCongelado; esperarProximoConjunto=!!s.esperarProximoConjunto; ultimaAposta=[...(s.ultimaAposta||[])]; fechandoAposZero=!!s.fechandoAposZero; fechandoApos3Erros=!!s.fechandoApos3Erros; salvarAzul(); salvarAmarelo(); }
+else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; apostaPendente=[...(s.apostaPendente||[])]; errosPendente=s.errosPendente||0; numeroTravado=s.numeroTravado; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=s.ultimoCongelado; esperarProximoConjunto=!!s.esperarProximoConjunto; ultimaAposta=[...(s.ultimaAposta||[])]; fechandoAposZero=!!s.fechandoAposZero; fechandoApos3Erros=!!s.fechandoApos3Erros; esperandoNovoGatilho=!!s.esperandoNovoGatilho; gatilhosPorLinha=[...(s.gatilhosPorLinha||[])]; gatilhoAtual=s.gatilhoAtual; salvarAzul(); salvarAmarelo(); }
 localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render(); }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=null; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; fechandoApos3Erros=false; salvarAzul(); salvarAmarelo(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('amarelosCongelados'); localStorage.removeItem('laranjasFixos'); localStorage.removeItem('azuisFixos'); localStorage.removeItem('amarelosCongelados_V2'); localStorage.removeItem('laranjasFixos_V2'); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=null; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; fechandoApos3Erros=false; esperandoNovoGatilho=false; gatilhosPorLinha=[]; gatilhoAtual=null; salvarAzul(); salvarAmarelo(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('amarelosCongelados'); localStorage.removeItem('laranjasFixos'); localStorage.removeItem('azuisFixos'); localStorage.removeItem('amarelosCongelados_V2'); localStorage.removeItem('laranjasFixos_V2'); render(); }
 render(); montarPista();
 </script>
 </body>

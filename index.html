@@ -242,7 +242,7 @@ function renderHistConteudo(){
 let grid=document.getElementById('histNumbersGrid');let resumo=document.getElementById('histResumo');
 if(histClique.length===0){ grid.innerHTML='<div class="hist-vazio">Nenhum número ainda.<br>Digite o 1º número na mesa.</div>'; resumo.innerText=''; return; }
 if(abaHistAtual==='pie'){ grid.innerHTML=montarPieHTML(); resumo.innerText=histClique.length+' números no total - '+Math.ceil(histClique.length/9)+' bloco(s) de 9 - ordem 3,2,1'; return; }
-if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=m.length+' números marcados - [GATILHO] + 3 trios de 3 = 9 trava e desce pra nova linha'; return; }
+if(abaHistAtual==='diag'){ grid.innerHTML=montarDiagHTML(); let m=getNumerosMarcados(); resumo.innerText=m.length+' números marcados - [GATILHO] + 3 jogadas = trava e espera próximo gatilho'; return; }
 let grupos=agruparPorCol();let html='<div class="hist-sep">';
 [['1/2','COL 1/2'],['1/3','COL 1/3'],['2/3','COL 2/3']].forEach(([chave,titulo])=>{
 let itens=grupos[chave]||[];let certos=itens.filter(x=>x.r==='CERTO').length;let erros=itens.filter(x=>x.r==='ERRO').length;
@@ -260,17 +260,6 @@ if(temAposta && temResultado){ lista.push({n:histClique[i], idx:i, r:resultadosA
 }
 return lista;
 }
-function trioAtualTemAcerto(){
-let marcados=getNumerosMarcados();
-if(marcados.length===0) return false;
-if(marcados.length%3===0) return false;
-let inicio=Math.floor(marcados.length/3)*3;
-let trioAtual=marcados.slice(inicio);
-return trioAtual.some(x=>x.r==='CERTO');
-}
-// CORRECAO SO NO PISCA: tentativa pela POSICAO dentro do trio, nao por erros seguidos
-// Trio vazio = 1a VERDE, 1 numero no trio = 2a AMARELO, 2 numeros no trio = 3a VERMELHO
-// Depois que fecha o trio, volta pro VERDE no proximo trio
 function getTentativaAtual(){
 let marcados=getNumerosMarcados();
 let pos = marcados.length % 3;
@@ -280,10 +269,6 @@ return 3;
 }
 function classePiscar(){
 if(esperandoNovoGatilho) return '';
-if(trioAtualTemAcerto()) return '';
-if(fechandoAposZero) return '';
-if(fechandoApos3Erros) return '';
-if(esperarProximoConjunto) return '';
 let t=getTentativaAtual();
 if(apostaPendente.length>0 && apostaAzul.length===0) return 'piscar-verde';
 if(t===1) return 'piscar-verde';
@@ -329,30 +314,23 @@ return html;
 function montarPieMarcadosHTML(){
 let marcados=getNumerosMarcados();
 if(marcados.length===0) return '<div class="hist-vazio">Nenhum número marcado ainda.<br>Clica no gatilho par pra começar a linha.</div>';
-// Linha = [GATILHO] + 3 trios de 3 = 9 - igual a foto, nao mexe
-let linhas9=[];
-for(let i=0;i<marcados.length;i+=9){ linhas9.push(marcados.slice(i,i+9)); }
-let linhasOrdem=[...linhas9].reverse();
+let linhas3=[];
+for(let i=0;i<marcados.length;i+=3){ linhas3.push(marcados.slice(i,i+3)); }
+let linhasOrdem=[...linhas3].reverse();
 let html='<div class="linhas9">';
-linhasOrdem.forEach((linha9, idxLinha)=>{
-let travada=linha9.length===9;
+linhasOrdem.forEach((linha3, idxLinha)=>{
+let travada=linha3.length===3;
 let ehAtual=idxLinha===0 && !travada;
 let classe=travada?' travada':(ehAtual?' atual':'');
-let trios=[];
-for(let i=0;i<linha9.length;i+=3){ trios.push(linha9.slice(i,i+3)); }
-let triosHtml=trios.map((trio)=>{
-let travadoTrio=trio.length===3;
-let trioMostra=[...trio].reverse();
+let trioMostra=[...linha3].reverse();
 let bolas=trioMostra.map((o)=>{
 let marca=o.r==='CERTO'?'<span class="marca9 c">✓</span>':o.r==='ERRO'?'<span class="marca9 x">✕</span>':'';
 let ehNovo=(idxLinha===0 && o.idx===marcados[marcados.length-1].idx);
 return '<div class="bola9 '+cor(o.n)+' '+(ehNovo?'novo':'')+'">'+o.n+marca+'</div>';
 }).join('');
-return '<div class="par-num'+(travadoTrio?' travado':'')+'">'+bolas+'</div>';
-}).join('');
-let gatilho = gatilhosPorLinha[linhas9.length-1-idxLinha];
+let gatilho = gatilhosPorLinha[linhas3.length-1-idxLinha];
 let gatilhoHtml = gatilho!==undefined && gatilho!==null ? '<div class="bola-gatilho">['+gatilho+']</div>' : '';
-html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+gatilhoHtml+triosHtml+'</div></div>';
+html+='<div class="linha9'+classe+'"><div class="linha9-pares">'+gatilhoHtml+'<div class="par-num'+(travada?' travado':'')+'">'+bolas+'</div></div></div>';
 });
 html+='</div>';
 return html;
@@ -364,7 +342,7 @@ let itens=grupos[chave]||[];let c=itens.filter(x=>x.r==='CERTO').length;let e=it
 return '<div class="diag-linha"><div class="diag-label">'+titulo+'</div><div class="diag-barra"><div class="diag-fill-c" style="width:'+(c/tot*100)+'%"></div><div class="diag-fill-e" style="width:'+(e/tot*100)+'%"></div></div><div style="width:80px"><b style="color:#00FF00">'+c+' ✓</b> <b style="color:#FF0000">'+e+' ✕</b></div></div>';
 }).join('');
 let totalC=resultadosAzul.filter(r=>r==='CERTO').length; let totalE=resultadosAzul.filter(r=>r==='ERRO').length;
-return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎅 Diagrams - Acertos por Coluna 🎄</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - [GATILHO] + 3 trios de 3 travado</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: [4] [3 2 1] [3 2 1] [3 2 1] - 4 é o gatilho - acertou para de piscar e preenche o trio - fechou 3 trios trava e desce pra nova linha esperando o próximo gatilho</div>'+montarPieMarcadosHTML()+'</div>';
+return '<div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>🎅 Diagrams - Acertos por Coluna 🎄</b> <span style="color:#888;font-size:11px">Total: <b style="color:#00FF00">'+totalC+' ✓</b> <b style="color:#FF0000">'+totalE+' ✕</b></span>'+linhas+'</div><div style="height:12px"></div><div style="background:#111;border:2px solid #333;border-radius:12px;padding:12px"><b>Histórico - [GATILHO] + 3 jogadas travado</b><div style="color:#888;font-size:11px;margin:6px 0">Ex: [4] [19 16 10] - 4 é o gatilho - 1ª VERDE, 2ª AMARELO, 3ª VERMELHO - fechou as 3 trava e espera próximo gatilho, que volta no VERDE</div>'+montarPieMarcadosHTML()+'</div>';
 }
 function abrirHistorico(){ renderHistConteudo(); document.getElementById('historicoOverlay').classList.add('aberto'); }
 function fecharHistorico(){ document.getElementById('historicoOverlay').classList.remove('aberto'); }
@@ -393,55 +371,24 @@ let resultadosAzul=JSON.parse(localStorage.getItem('resultadosAzul')||'[]');
 let apostaDeCada=JSON.parse(localStorage.getItem('apostaDeCada')||'[]');
 let apostaPendente=JSON.parse(localStorage.getItem('apostaPendente')||'[]');
 let errosPendente=parseInt(localStorage.getItem('errosPendente')||'0');
-let esperarProximoConjunto = localStorage.getItem('esperarProximoConjunto')==='1';
+let esperarProximoConjunto = false;
 let ultimaAposta = JSON.parse(localStorage.getItem('ultimaAposta')||'[]');
-let fechandoAposZero = localStorage.getItem('fechandoAposZero')==='1';
-let fechandoApos3Erros = localStorage.getItem('fechandoApos3Erros')==='1';
+let fechandoAposZero = false;
+let fechandoApos3Erros = false;
 let esperandoNovoGatilho = localStorage.getItem('esperandoNovoGatilho')==='1';
 let gatilhosPorLinha = JSON.parse(localStorage.getItem('gatilhosPorLinha')||'[]');
 let gatilhoAtual = localStorage.getItem('gatilhoAtual') ? parseInt(localStorage.getItem('gatilhoAtual')) : null;
-function salvarAzul(){ localStorage.setItem('numeroTravado', numeroTravado===null?'':String(numeroTravado)); localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); localStorage.setItem('esperarProximoConjunto', esperarProximoConjunto?'1':'0'); localStorage.setItem('ultimaAposta',JSON.stringify(ultimaAposta)); localStorage.setItem('fechandoAposZero', fechandoAposZero?'1':'0'); localStorage.setItem('fechandoApos3Erros', fechandoApos3Erros?'1':'0'); localStorage.setItem('esperandoNovoGatilho', esperandoNovoGatilho?'1':'0'); localStorage.setItem('gatilhosPorLinha', JSON.stringify(gatilhosPorLinha)); localStorage.setItem('gatilhoAtual', gatilhoAtual===null?'':String(gatilhoAtual)); }
+function salvarAzul(){ localStorage.setItem('numeroTravado', numeroTravado===null?'':String(numeroTravado)); localStorage.setItem('apostaAzul',JSON.stringify(apostaAzul)); localStorage.setItem('resultadosAzul',JSON.stringify(resultadosAzul)); localStorage.setItem('apostaDeCada',JSON.stringify(apostaDeCada)); localStorage.setItem('apostaPendente',JSON.stringify(apostaPendente)); localStorage.setItem('errosPendente',String(errosPendente)); localStorage.setItem('ultimaAposta',JSON.stringify(ultimaAposta)); localStorage.setItem('esperandoNovoGatilho', esperandoNovoGatilho?'1':'0'); localStorage.setItem('gatilhosPorLinha', JSON.stringify(gatilhosPorLinha)); localStorage.setItem('gatilhoAtual', gatilhoAtual===null?'':String(gatilhoAtual)); }
 function calcularMarcas(crono){ return crono.map((n,i)=>{ let r=resultadosAzul[i]||''; if(r==='CERTO') return '<span class="marca c">✓</span>'; if(r==='ERRO') return '<span class="marca x">✕</span>'; return ''; }); }
 function ehColunaParaJogar(n){
-if(esperarProximoConjunto) return false;
-if(trioAtualTemAcerto()) return false;
-if(fechandoAposZero) return false;
-if(fechandoApos3Erros) return false;
 if(esperandoNovoGatilho) return false;
 let c=colunaDe(n); if(c===0) return false;
 if(apostaAzul.includes(c)) return true;
 if(apostaPendente.includes(c)) return true;
 return false;
 }
-function contarErrosSeguidosApos(novoResultado){
-let total=0;
-for(let i=resultadosAzul.length-1;i>=0;i--){
-if(resultadosAzul[i]==='ERRO') total++;
-else break;
-}
-if(novoResultado==='ERRO') total++;
-return total;
-}
 function processarAzul(n){
 let col=colunaDe(n);
-if((trioAtualTemAcerto() || fechandoAposZero || fechandoApos3Erros) && apostaAzul.length===0 && apostaPendente.length===0){
-  if(ultimaAposta.length>0 && col!==0){
-    let resultado=ultimaAposta.includes(col)?'CERTO':'ERRO';
-    resultadosAzul.push(resultado);
-    apostaDeCada.push(ultimaAposta.join('/'));
-    if((getNumerosMarcados().length+1)%3===0){ ultimaAposta=[]; esperarProximoConjunto=false; fechandoAposZero=false; fechandoApos3Erros=false; }
-    salvarAzul(); return resultado;
-  }
-  if(n===0){
-    resultadosAzul.push('ERRO');
-    apostaDeCada.push(ultimaAposta.length>0?ultimaAposta.join('/'):'');
-    if((getNumerosMarcados().length+1)%3===0){ ultimaAposta=[]; esperarProximoConjunto=false; fechandoAposZero=false; fechandoApos3Erros=false; }
-    salvarAzul(); return 'ERRO';
-  }
-  resultadosAzul.push('');
-  apostaDeCada.push('');
-  salvarAzul(); return '';
-}
 if(esperandoNovoGatilho && apostaAzul.length===0 && apostaPendente.length===0){
   if(ehPar(n) && MAPA_AZUL[n]){
     gatilhoAtual=n; gatilhosPorLinha.push(n); numeroTravado=n;
@@ -455,66 +402,24 @@ if(esperandoNovoGatilho && apostaAzul.length===0 && apostaPendente.length===0){
 if(apostaAzul.length>0){
   let apostaAnterior=[...apostaAzul];
   let resultado=(col!==0 && apostaAzul.includes(col))?'CERTO':'ERRO';
-  let errosSeguidos=contarErrosSeguidosApos(resultado);
   resultadosAzul.push(resultado);
   apostaDeCada.push(apostaAnterior.join('/'));
-  if(resultado==='CERTO'){
-    ultimaAposta=[...apostaAnterior];
-    apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
-    let totalMarcadosApos = getNumerosMarcados().length + 1;
-    esperarProximoConjunto = (totalMarcadosApos%3!==0);
-    if(!esperarProximoConjunto) ultimaAposta=[];
-  }
-  else {
-    if(errosSeguidos>=3){
-      ultimaAposta=[...apostaAnterior];
-      apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
-      let totalMarcadosApos = getNumerosMarcados().length + 1;
-      if(totalMarcadosApos%3!==0){ esperarProximoConjunto=true; fechandoApos3Erros=true; }
-      else { esperarProximoConjunto=false; fechandoApos3Erros=false; ultimaAposta=[]; }
-    } else {
-      apostaAzul=[...apostaAnterior]; esperarProximoConjunto=false;
-    }
-  }
+  apostaAzul=[...apostaAnterior];
   salvarAzul(); return resultado;
 }
 if(apostaPendente.length>0){
-  if(col!==0 && apostaPendente.includes(col)){
-    resultadosAzul.push('CERTO');
-    apostaDeCada.push(apostaPendente.join('/'));
-    ultimaAposta=[...apostaPendente];
-    apostaPendente=[]; errosPendente=0; numeroTravado=null;
-    let totalMarcadosApos = getNumerosMarcados().length + 1;
-    esperarProximoConjunto = (totalMarcadosApos%3!==0);
-    if(!esperarProximoConjunto) ultimaAposta=[];
-    salvarAzul(); return 'CERTO';
-  } else {
-    let errosSeguidos=contarErrosSeguidosApos('ERRO');
-    resultadosAzul.push('ERRO');
-    apostaDeCada.push(apostaPendente.join('/'));
-    if(errosSeguidos>=3){
-      ultimaAposta=[...apostaPendente];
-      apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
-      let totalMarcadosApos = getNumerosMarcados().length + 1;
-      if(totalMarcadosApos%3!==0){ esperarProximoConjunto=true; fechandoApos3Erros=true; }
-      else { esperarProximoConjunto=false; fechandoApos3Erros=false; ultimaAposta=[]; }
-    } else {
-      apostaAzul=[...apostaPendente];
-      apostaPendente=[]; errosPendente=1; esperarProximoConjunto=false;
-    }
-    salvarAzul(); return 'ERRO';
-  }
-}
-if(esperarProximoConjunto && !fechandoAposZero && !fechandoApos3Erros){
-  resultadosAzul.push('');
-  apostaDeCada.push('');
-  salvarAzul(); return '';
+  let resultado=(col!==0 && apostaPendente.includes(col))?'CERTO':'ERRO';
+  resultadosAzul.push(resultado);
+  apostaDeCada.push(apostaPendente.join('/'));
+  apostaAzul=[...apostaPendente];
+  apostaPendente=[];
+  salvarAzul(); return resultado;
 }
 if(ehPar(n) && MAPA_AZUL[n]){
-  if(gatilhosPorLinha.length===0 || getNumerosMarcados().length%9===0){
-    if(getNumerosMarcados().length>0 && getNumerosMarcados().length%9===0 && gatilhosPorLinha.length>0){
-    } else {
-      gatilhoAtual=n; gatilhosPorLinha.push(n);
+  if(gatilhosPorLinha.length===0 || getNumerosMarcados().length%3===0){
+    if(!(getNumerosMarcados().length>0 && getNumerosMarcados().length%3===0 && gatilhosPorLinha.length>0 && esperandoNovoGatilho===false && gatilhosPorLinha[gatilhosPorLinha.length-1]===n)){
+      let jaContou = gatilhosPorLinha.length>0 && getNumerosMarcados().length>0 && getNumerosMarcados().length%3===0 && gatilhosPorLinha.length === Math.ceil(getNumerosMarcados().length/3)+0 && false;
+      if(!jaContou){ gatilhoAtual=n; gatilhosPorLinha.push(n); }
     }
   }
   apostaPendente=[...MAPA_AZUL[n]];
@@ -576,7 +481,7 @@ function fecharPista(){ document.getElementById('pistaOverlay').classList.remove
 function fecharPistaEAplicar(){ fecharPista(); render(); }
 let histClique=JSON.parse(localStorage.getItem('historico_clique_rafigasp')||'[]');
 let undoStack=[];
-function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,numeroTravado,amarelosCongelados:[],laranjasFixos:[],ultimoCongelado,esperarProximoConjunto,ultimaAposta:[...ultimaAposta],fechandoAposZero,fechandoApos3Erros,esperandoNovoGatilho,gatilhosPorLinha:[...gatilhosPorLinha],gatilhoAtual})); if(undoStack.length>100) undoStack.shift(); }
+function salvarSnapshot(){ undoStack.push(JSON.stringify({histClique:[...histClique],apostaAzul:[...apostaAzul],resultadosAzul:[...resultadosAzul],apostaDeCada:[...apostaDeCada],apostaPendente:[...apostaPendente],errosPendente,numeroTravado,amarelosCongelados:[],laranjasFixos:[],ultimoCongelado,ultimaAposta:[...ultimaAposta],esperandoNovoGatilho,gatilhosPorLinha:[...gatilhosPorLinha],gatilhoAtual})); if(undoStack.length>100) undoStack.shift(); }
 function render(){
 let crono=[...histClique];let marcas=calcularMarcas(crono);
 let esq=crono.map((n,i)=>({n,marca:marcas[i],idx:i})).reverse().slice(0,10);
@@ -584,8 +489,7 @@ document.getElementById('colEsq').innerHTML=esq.length?esq.map((o,pi)=>'<div cla
 let jogarBox=document.getElementById('jogarBox');
 let histTopo=document.getElementById('histTopo');
 let t=getTentativaAtual();
-let jaAcertouTrio=trioAtualTemAcerto();
-let badge=esperandoNovoGatilho?'<span class="tentativa-badge gatilho">🎅 ESPERANDO NOVO GATILHO</span>':(esperarProximoConjunto||jaAcertouTrio||fechandoAposZero||fechandoApos3Erros)?'<span class="tentativa-badge espera">FECHANDO OS 3 - SEM PISCAR</span>':(apostaPendente.length>0?'<span class="tentativa-badge t1">1ª TENTATIVA - VERDE</span>':t===1?'<span class="tentativa-badge t1">1ª TENTATIVA - VERDE</span>':t===2?'<span class="tentativa-badge t2">2ª TENTATIVA - AMARELO</span>':'<span class="tentativa-badge t3">3ª TENTATIVA - VERMELHO</span>');
+let badge=esperandoNovoGatilho?'<span class="tentativa-badge gatilho">🎅 TRAVADO - ESPERANDO PRÓXIMO GATILHO</span>':(apostaPendente.length>0?'<span class="tentativa-badge t1">1ª JOGADA - VERDE</span>':t===1?'<span class="tentativa-badge t1">1ª JOGADA - VERDE</span>':t===2?'<span class="tentativa-badge t2">2ª JOGADA - AMARELO</span>':'<span class="tentativa-badge t3">3ª JOGADA - VERMELHO</span>');
 if(numeroTravado===null){
   jogarBox.innerHTML=esperandoNovoGatilho?'<div class="jogar-sem">🎅 ESPERANDO<br>GATILHO</div>':'<div class="jogar-sem">DIGITE 1º NÚMERO PAR 🎄</div>';
   histTopo.innerHTML='';
@@ -607,39 +511,27 @@ let grid=document.getElementById('gridMesa');grid.innerHTML='';
 let linhas=[[3,6,9,12,15,18,21,24,27,30,33,36],[2,5,8,11,14,17,20,23,26,29,32,35],[1,4,7,10,13,16,19,22,25,28,31,34]];
 let colDasLinhas=[3,2,1];
 let zeroDiv=document.createElement('div');zeroDiv.className='cell-mesa zero';zeroDiv.style.gridRow='1 / span 3';zeroDiv.innerText='0';zeroDiv.onclick=()=>pick(0);grid.appendChild(zeroDiv);
-linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' '+classePiscar():''); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if((apostaAzul.includes(colDasLinhas[idxLinha])||apostaPendente.includes(colDasLinhas[idxLinha])) && !esperarProximoConjunto && !jaAcertouTrio && !fechandoAposZero && !fechandoApos3Erros && !esperandoNovoGatilho) t2.classList.add(classePiscar()); t2.innerText='2 to 1'; grid.appendChild(t2); });
+linhas.forEach((linha,idxLinha)=>{ linha.forEach(n=>{ let d=document.createElement('div'); d.className='cell-mesa '+cor(n)+(ehColunaParaJogar(n)?' '+classePiscar():''); d.onclick=()=>pick(n); d.innerHTML='<span>'+n+'</span>'; grid.appendChild(d); }); let t2=document.createElement('div'); t2.className='cell-mesa to1'; if((apostaAzul.includes(colDasLinhas[idxLinha])||apostaPendente.includes(colDasLinhas[idxLinha])) && !esperandoNovoGatilho) t2.classList.add(classePiscar()); t2.innerText='2 to 1'; grid.appendChild(t2); });
 if(document.getElementById('pistaOverlay').classList.contains('aberto')) montarPista();
 }
 function pick(n){
   salvarSnapshot();
-  let tinhaApostaAntes = (apostaAzul.length>0 || apostaPendente.length>0);
-  let apostaAntesDoZero = apostaAzul.length>0 ? [...apostaAzul] : (apostaPendente.length>0 ? [...apostaPendente] : []);
-  ultimoCongelado = n;
   let res = processarAzul(n);
   histClique.push(n); localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique));
   if(res==='CERTO'){ mostrarSanta(); }
-  if(n===0 && tinhaApostaAntes){
-    ultimaAposta = [...apostaAntesDoZero];
-    apostaAzul=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null;
-    let totalMarcados = getNumerosMarcados().length;
-    if(totalMarcados%3!==0){ esperarProximoConjunto=true; fechandoAposZero=true; }
-    else { esperarProximoConjunto=false; fechandoAposZero=false; ultimaAposta=[]; }
+  // CORRECAO SO NO PISCA: so trava quando a jogada foi CERTO/ERRO, nunca quando clicou no GATILHO
+  // Antes, clicar no novo gatilho travava de novo na hora e o VERDE nao piscava
+  if((res==='CERTO' || res==='ERRO') && getNumerosMarcados().length>0 && getNumerosMarcados().length%3===0){
+    esperandoNovoGatilho=true; apostaAzul=[]; apostaPendente=[]; numeroTravado=null; ultimaAposta=[];
     salvarAzul();
   }
-  if(getNumerosMarcados().length>0 && getNumerosMarcados().length%9===0 && getNumerosMarcados().length%3===0){
-    if(apostaAzul.length===0 && apostaPendente.length===0){
-      esperandoNovoGatilho=true; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; fechandoApos3Erros=false; numeroTravado=null;
-      salvarAzul();
-    }
-  }
-  if((esperarProximoConjunto || fechandoAposZero || fechandoApos3Erros) && getNumerosMarcados().length%3===0 && !esperandoNovoGatilho){ esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; fechandoApos3Erros=false; salvarAzul(); }
   render();
 }
 function removerUltimo(){
 if(undoStack.length===0){ if(histClique.length===0) return; histClique.pop(); resultadosAzul.pop(); apostaDeCada.pop(); apostaAzul=[]; apostaPendente=[]; errosPendente=0; salvarAzul(); }
-else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; apostaPendente=[...(s.apostaPendente||[])]; errosPendente=s.errosPendente||0; numeroTravado=s.numeroTravado; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=s.ultimoCongelado; esperarProximoConjunto=!!s.esperarProximoConjunto; ultimaAposta=[...(s.ultimaAposta||[])]; fechandoAposZero=!!s.fechandoAposZero; fechandoApos3Erros=!!s.fechandoApos3Erros; esperandoNovoGatilho=!!s.esperandoNovoGatilho; gatilhosPorLinha=[...(s.gatilhosPorLinha||[])]; gatilhoAtual=s.gatilhoAtual; salvarAzul(); salvarAmarelo(); }
+else{ let s=JSON.parse(undoStack.pop()); histClique=[...s.histClique]; apostaAzul=[...s.apostaAzul]; resultadosAzul=[...s.resultadosAzul]; apostaDeCada=[...s.apostaDeCada]; apostaPendente=[...(s.apostaPendente||[])]; errosPendente=s.errosPendente||0; numeroTravado=s.numeroTravado; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=s.ultimoCongelado; ultimaAposta=[...(s.ultimaAposta||[])]; esperandoNovoGatilho=!!s.esperandoNovoGatilho; gatilhosPorLinha=[...(s.gatilhosPorLinha||[])]; gatilhoAtual=s.gatilhoAtual; salvarAzul(); salvarAmarelo(); }
 localStorage.setItem('historico_clique_rafigasp',JSON.stringify(histClique)); render(); }
-function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=null; esperarProximoConjunto=false; ultimaAposta=[]; fechandoAposZero=false; fechandoApos3Erros=false; esperandoNovoGatilho=false; gatilhosPorLinha=[]; gatilhoAtual=null; salvarAzul(); salvarAmarelo(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('amarelosCongelados'); localStorage.removeItem('laranjasFixos'); localStorage.removeItem('azuisFixos'); localStorage.removeItem('amarelosCongelados_V2'); localStorage.removeItem('laranjasFixos_V2'); render(); }
+function limparTudo(){ if(!confirm('Zerar TUDO e começar do zero?')) return; histClique=[]; setorAtivo=null; undoStack=[]; apostaAzul=[]; resultadosAzul=[]; apostaDeCada=[]; apostaPendente=[]; errosPendente=0; numeroTravado=null; amarelosCongelados=[]; laranjasFixos=[]; ultimoCongelado=null; ultimaAposta=[]; esperandoNovoGatilho=false; gatilhosPorLinha=[]; gatilhoAtual=null; salvarAzul(); salvarAmarelo(); localStorage.removeItem('historico_clique_rafigasp'); localStorage.removeItem('historico_rafigasp'); localStorage.removeItem('amarelosCongelados'); localStorage.removeItem('laranjasFixos'); localStorage.removeItem('azuisFixos'); localStorage.removeItem('amarelosCongelados_V2'); localStorage.removeItem('laranjasFixos_V2'); render(); }
 render(); montarPista();
 </script>
 </body>
